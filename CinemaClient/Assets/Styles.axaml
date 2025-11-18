@@ -1,0 +1,43 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  
+    <!-- Вимога: Стилі та колір кнопок... в окремому файлі -->
+  
+    <!-- Стиль для головної кнопки -->
+    <Style Selector="Button.primary">
+        <Setter Property="Background" Value="#007ACC"/>
+        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="CornerRadius" Value="5"/>
+        <Setter Property="Padding" Value="15,8"/>
+        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        <Setter Property="Margin" Value="0,10,0,0"/>
+    </Style>
+
+    <!-- Стиль для кнопки-місця (вільне) -->
+    <Style Selector="Button.seatFree">
+        <Setter Property="Background" Value="LightGray"/>
+        <Setter Property="Foreground" Value="Black"/>
+        <Setter Property="Width" Value="40"/>
+        <Setter Property="Height" Value="40"/>
+        <Setter Property="Margin" Value="3"/>
+        <Setter Property="CornerRadius" Value="3"/>
+    </Style>
+  
+    <!-- Стиль для кнопки-місця (заброньоване) -->
+    <Style Selector="Button.seatBooked">
+        <Setter Property="Background" Value="#E53935"/>
+        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="Width" Value="40"/>
+        <Setter Property="Height" Value="40"/>
+        <Setter Property="Margin" Value="3"/>
+        <Setter Property="CornerRadius" Value="3"/>
+        <Setter Property="IsEnabled" Value="False"/>
+    </Style>
+
+    <!-- Стиль для заголовка -->
+    <Style Selector="TextBlock.h1">
+        <Setter Property="FontSize" Value="24"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="Margin" Value="0,0,0,15"/>
+    </Style>
+</Styles>

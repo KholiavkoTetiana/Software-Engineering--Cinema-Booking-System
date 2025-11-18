@@ -1,0 +1,41 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:asyncImageLoader="clr-namespace:AsyncImageLoader;assembly=AsyncImageLoader.Avalonia"
+        xmlns:models="clr-namespace:CinemaModels;assembly=CinemaClient"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
+        x:Class="CinemaClient.MainWindow"
+        Title="Кінотеатр" Width="800" Height="600">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Classes="h1" HorizontalAlignment="Center">Афіша фільмів</TextBlock>
+
+        <ListBox Grid.Row="1" x:Name="MoviesListBox" SelectionMode="Single"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <WrapPanel HorizontalAlignment="Center" />
+                </ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="models:Movie">
+                    <Border Padding="10" Margin="10" CornerRadius="5" BorderBrush="Gray" BorderThickness="1"
+                            Width="220" Tapped="Movie_Tapped">
+                        <StackPanel Spacing="10">
+                            <Image Width="200" Height="300" Source="{Binding PosterUrl}" Stretch="UniformToFill"
+                                   asyncImageLoader:ImageLoader.Source="{Binding PosterUrl}" />
+                            <TextBlock Text="{Binding Title}" FontWeight="Bold" HorizontalAlignment="Center"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+    </Grid>
+</Window>
