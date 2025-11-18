@@ -1,0 +1,38 @@
+# Build results
+bin/
+obj/
+out/
+
+# Avalonia generated files
+*.axaml.g.cs
+
+# Rider / VS / VS Code IDE
+.idea/
+.vs/
+.vscode/
+
+# NuGet packages
+*.nupkg
+packages/
+*.snupkg
+
+# User-specific files
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Logs
+*.log
+
+# .NET specific
+project.lock.json
+project.assets.json
+
+# Temporary files
+*.tmp
+*.temp
+*.DS_Store
+
+# OS-specific
+Thumbs.db
