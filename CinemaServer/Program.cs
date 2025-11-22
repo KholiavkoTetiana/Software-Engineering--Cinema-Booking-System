@@ -27,8 +27,11 @@ class Program {
                 if(read == 0) break;
                 string json = Encoding.UTF8.GetString(buf, 0, read);
                 var req = JsonConvert.DeserializeObject<NetworkPacket>(json);
+                if(req == null) continue;
                 var resp = new NetworkPacket { Command = req.Command };
                 
+                Console.WriteLine("CMD: " + req.Command);
+
                 if(req.Command == "GET_MOVIES") resp.JsonData = JsonConvert.SerializeObject(db.GetAllMovies());
                 else if(req.Command == "GET_SESSIONS") resp.JsonData = JsonConvert.SerializeObject(db.GetSessions(long.Parse(req.JsonData)));
                 else if(req.Command == "GET_TAKEN") resp.JsonData = JsonConvert.SerializeObject(db.GetTickets(long.Parse(req.JsonData)));

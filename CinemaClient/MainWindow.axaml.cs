@@ -11,10 +11,12 @@ namespace CinemaClient {
             var res = await tcp.Send("GET_MOVIES");
             if(res.JsonData.StartsWith("[")) List.ItemsSource = JsonConvert.DeserializeObject<List<Movie>>(res.JsonData);
         }
-        void OnAdmin(object s, RoutedEventArgs e) { new Views.AdminWin().Show(); }
+        void OnAdmin(object s, RoutedEventArgs e) { 
+            var w = new Views.AdminWin(); w.Show(); w.Activate(); 
+        }
         void OnMovie(object s, RoutedEventArgs e) { 
             var m = (s as Button).Tag as Movie;
-            new Views.SessionWin(m).Show();
+            var w = new Views.SessionWin(m); w.Show(); w.Activate();
         }
     }
 }

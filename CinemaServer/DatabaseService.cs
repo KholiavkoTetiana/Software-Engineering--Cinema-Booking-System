@@ -5,7 +5,7 @@ using System;
 
 namespace CinemaServer {
     public class DatabaseService {
-        private readonly string _connStr = "Data Source=cinema_v2.db";
+        private readonly string _connStr = "Data Source=cinema_v3.db";
         public DatabaseService() { Initialize(); }
         private void Initialize() {
             using var conn = new SqliteConnection(_connStr);
@@ -13,7 +13,12 @@ namespace CinemaServer {
             var sql = @"
                 CREATE TABLE IF NOT EXISTS Movies (Id INTEGER PRIMARY KEY AUTOINCREMENT, Title TEXT, Description TEXT, Duration INTEGER, PosterUrl TEXT);
                 CREATE TABLE IF NOT EXISTS Sessions (Id INTEGER PRIMARY KEY AUTOINCREMENT, MovieId INTEGER, HallName TEXT, StartTime TEXT, Price DECIMAL);
-                CREATE TABLE IF NOT EXISTS Tickets (Id INTEGER PRIMARY KEY AUTOINCREMENT, SessionId INTEGER, Row INTEGER, SeatNumber INTEGER, CustomerName TEXT, CustomerEmail TEXT, IsPaid INTEGER);";
+                CREATE TABLE IF NOT EXISTS Tickets (
+                    Id INTEGER PRIMARY KEY AUTOINCREMENT, 
+                    SessionId INTEGER, Row INTEGER, SeatNumber INTEGER, 
+                    CustomerName TEXT, CustomerPhone TEXT, CustomerEmail TEXT, CardNumber TEXT, 
+                    IsPaid INTEGER
+                );";
             using var cmd = new SqliteCommand(sql, conn);
             cmd.ExecuteNonQuery();
         }
@@ -23,7 +28,13 @@ namespace CinemaServer {
             conn.Open();
             using var cmd = new SqliteCommand("SELECT * FROM Movies", conn);
             using var r = cmd.ExecuteReader();
-            while(r.Read()) list.Add(new Movie { Id = Convert.ToInt64(r["Id"]), Title = r["Title"].ToString(), Description = r["Description"].ToString(), DurationMinutes = Convert.ToInt32(r["Duration"]) });
+            while(r.Read()) list.Add(new Movie { 
+                Id = Convert.ToInt64(r["Id"]), 
+                Title = r["Title"].ToString(), 
+                Description = r["Description"].ToString(), 
+                DurationMinutes = Convert.ToInt32(r["Duration"]),
+                PosterUrl = r["PosterUrl"].ToString()
+            });
             return list;
         }
         public List<Session> GetSessions(long mid) {
@@ -40,7 +51,7 @@ namespace CinemaServer {
             var list = new List<Ticket>();
             using var conn = new SqliteConnection(_connStr);
             conn.Open();
-            using var cmd = new SqliteCommand("SELECT * FROM Tickets WHERE SessionId=@s", conn);
+            using var cmd = new SqliteCommand("SELECT Row, SeatNumber FROM Tickets WHERE SessionId=@s", conn);
             cmd.Parameters.AddWithValue("@s", sid);
             using var r = cmd.ExecuteReader();
             while(r.Read()) list.Add(new Ticket { Row=Convert.ToInt32(r["Row"]), SeatNumber=Convert.ToInt32(r["SeatNumber"]) });
@@ -52,17 +63,26 @@ namespace CinemaServer {
             var chk = new SqliteCommand("SELECT COUNT(*) FROM Tickets WHERE SessionId=@s AND Row=@r AND SeatNumber=@n", conn);
             chk.Parameters.AddWithValue("@s", t.SessionId); chk.Parameters.AddWithValue("@r", t.Row); chk.Parameters.AddWithValue("@n", t.SeatNumber);
             if((long)chk.ExecuteScalar() > 0) return false;
-            var cmd = new SqliteCommand("INSERT INTO Tickets (SessionId, Row, SeatNumber, CustomerName, CustomerEmail, IsPaid) VALUES (@s, @r, @n, @nm, @em, 1)", conn);
-            cmd.Parameters.AddWithValue("@s", t.SessionId); cmd.Parameters.AddWithValue("@r", t.Row); cmd.Parameters.AddWithValue("@n", t.SeatNumber);
-            cmd.Parameters.AddWithValue("@nm", t.CustomerName); cmd.Parameters.AddWithValue("@em", t.CustomerEmail);
+            
+            var cmd = new SqliteCommand("INSERT INTO Tickets (SessionId, Row, SeatNumber, CustomerName, CustomerPhone, CustomerEmail, CardNumber, IsPaid) VALUES (@s, @r, @n, @nm, @ph, @em, @cd, 1)", conn);
+            cmd.Parameters.AddWithValue("@s", t.SessionId); 
+            cmd.Parameters.AddWithValue("@r", t.Row); 
+            cmd.Parameters.AddWithValue("@n", t.SeatNumber);
+            cmd.Parameters.AddWithValue("@nm", t.CustomerName); 
+            cmd.Parameters.AddWithValue("@ph", t.CustomerPhone);
+            cmd.Parameters.AddWithValue("@em", t.CustomerEmail);
+            cmd.Parameters.AddWithValue("@cd", t.CardNumber);
             cmd.ExecuteNonQuery();
             return true;
         }
         public long AddMovie(Movie m) {
             using var conn = new SqliteConnection(_connStr);
             conn.Open();
-            var cmd = new SqliteCommand("INSERT INTO Movies (Title, Description, Duration, PosterUrl) VALUES (@t, @d, @u, ''); SELECT last_insert_rowid();", conn);
-            cmd.Parameters.AddWithValue("@t", m.Title); cmd.Parameters.AddWithValue("@d", m.Description); cmd.Parameters.AddWithValue("@u", m.DurationMinutes);
+            var cmd = new SqliteCommand("INSERT INTO Movies (Title, Description, Duration, PosterUrl) VALUES (@t, @d, @u, @p); SELECT last_insert_rowid();", conn);
+            cmd.Parameters.AddWithValue("@t", m.Title); 
+            cmd.Parameters.AddWithValue("@d", m.Description); 
+            cmd.Parameters.AddWithValue("@u", m.DurationMinutes);
+            cmd.Parameters.AddWithValue("@p", m.PosterUrl);
             return (long)cmd.ExecuteScalar();
         }
         public void AddSession(Session s) {
