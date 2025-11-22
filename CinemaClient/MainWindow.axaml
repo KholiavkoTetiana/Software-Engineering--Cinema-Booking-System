@@ -1,41 +1,49 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:asyncImageLoader="clr-namespace:AsyncImageLoader;assembly=AsyncImageLoader.Avalonia"
         xmlns:models="clr-namespace:CinemaModels;assembly=CinemaClient"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
         x:Class="CinemaClient.MainWindow"
-        Title="Кінотеатр" Width="800" Height="600">
-    <Grid Margin="20">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-        </Grid.RowDefinitions>
+        Title="Multiplex Clone" Width="900" Height="600">
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="60"/>
+      <RowDefinition Height="*"/>
+    </Grid.RowDefinitions>
+    
+    <!-- Header -->
+    <StackPanel Orientation="Horizontal" Background="#1a1a1a" VerticalAlignment="Stretch">
+        <TextBlock Text="CINEMA" Foreground="White" VerticalAlignment="Center" Margin="20,0" FontWeight="Bold" FontSize="20"/>
+        <Button Content="Адмін панель" Click="OpenAdmin_Click" Background="Transparent" Foreground="Gray" Margin="10"/>
+        <Button Content="Оновити" Click="Refresh_Click" Margin="10"/>
+    </StackPanel>
 
-        <TextBlock Grid.Row="0" Classes="h1" HorizontalAlignment="Center">Афіша фільмів</TextBlock>
-
-        <ListBox Grid.Row="1" x:Name="MoviesListBox" SelectionMode="Single"
-                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-            <ListBox.ItemsPanel>
+    <ScrollViewer Grid.Row="1">
+        <ItemsControl x:Name="MoviesList">
+            <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
-                    <WrapPanel HorizontalAlignment="Center" />
+                    <WrapPanel HorizontalAlignment="Center"/>
                 </ItemsPanelTemplate>
-            </ListBox.ItemsPanel>
-            <ListBox.ItemTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="models:Movie">
-                    <Border Padding="10" Margin="10" CornerRadius="5" BorderBrush="Gray" BorderThickness="1"
-                            Width="220" Tapped="Movie_Tapped">
-                        <StackPanel Spacing="10">
-                            <Image Width="200" Height="300" Source="{Binding PosterUrl}" Stretch="UniformToFill"
-                                   asyncImageLoader:ImageLoader.Source="{Binding PosterUrl}" />
-                            <TextBlock Text="{Binding Title}" FontWeight="Bold" HorizontalAlignment="Center"
-                                       TextWrapping="Wrap" />
-                        </StackPanel>
+                    <Border Width="200" Margin="15" Background="#f0f0f0" CornerRadius="8" ClipToBounds="True">
+                         <!-- Обробка натискання на весь блок -->
+                        <Button Background="Transparent" Click="Movie_Click" Tag="{Binding}">
+                            <StackPanel>
+                                <!-- Заглушка для постера (кольоровий блок) -->
+                                <Panel Height="280" Background="LightSlateGray">
+                                     <TextBlock Text="{Binding Title}" VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="White" TextWrapping="Wrap"/>
+                                </Panel>
+                                <StackPanel Margin="10">
+                                    <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="16"/>
+                                    <!-- ВИПРАВЛЕНО ТУТ: Додано {} перед {0} -->
+                                    <TextBlock Text="{Binding DurationMinutes, StringFormat='{}{0} хв'}" Foreground="Gray"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Button>
                     </Border>
                 </DataTemplate>
-            </ListBox.ItemTemplate>
-        </ListBox>
-
-    </Grid>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </ScrollViewer>
+  </Grid>
 </Window>

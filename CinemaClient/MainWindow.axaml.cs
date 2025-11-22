@@ -1,60 +1,45 @@
 using Avalonia.Controls;
-using Avalonia.Input;
-using CinemaClient.Views;
+using Avalonia.Interactivity;
 using CinemaModels;
 using Newtonsoft.Json;
 using System.Collections.Generic;
+using CinemaClient.Views;
 
 namespace CinemaClient
 {
     public partial class MainWindow : Window
     {
-        private readonly TcpService _tcpService;
+        private TcpService _tcp = new TcpService();
 
         public MainWindow()
         {
             InitializeComponent();
-            _tcpService = new TcpService();
             LoadMovies();
         }
 
-        // 1. Завантажуємо фільми з сервера
         private async void LoadMovies()
         {
             var packet = new NetworkPacket { Command = "GET_MOVIES" };
-            var response = await _tcpService.SendRequestAsync(packet);
-
-            if (response.Command != "ERROR")
+            var response = await _tcp.SendRequestAsync(packet);
+            if (!string.IsNullOrEmpty(response.JsonData))
             {
-                var movies = JsonConvert.DeserializeObject<List<Movie>>(response.Payload);
-                MoviesListBox.ItemsSource = movies; // DataBinding
-            }
-            else
-            {
-                // Тут можна показати вікно з помилкою
-                // (Виконання вимоги про Багатовіконність)
-                var errorDialog = new Window
-                {
-                    Title = "Помилка",
-                    Content = new TextBlock { Text = $"Не вдалось підключитись: {response.Payload}", Margin = new(20) },
-                    Width = 400, Height = 150
-                };
-                await errorDialog.ShowDialog(this);
+                MoviesList.ItemsSource = JsonConvert.DeserializeObject<List<Movie>>(response.JsonData);
             }
         }
 
-        // 2. Обробка кліку на фільм
-        private async void Movie_Tapped(object sender, TappedEventArgs e)
+        private void Refresh_Click(object? sender, RoutedEventArgs e) => LoadMovies();
+
+        private void OpenAdmin_Click(object? sender, RoutedEventArgs e)
         {
-            var border = (Border)sender;
-            var movie = (Movie)border.DataContext;
-            
-            if(movie != null)
-            {
-                // Вимога: Багатовіконний інтерфейс
-                var sessionWindow = new SessionWindow(movie, _tcpService);
-                await sessionWindow.ShowDialog(this);
-            }
+            new AdminWindow(_tcp).Show();
+        }
+
+        private void Movie_Click(object? sender, RoutedEventArgs e)
+        {
+            var btn = (Button)sender!;
+            var movie = (Movie)btn.Tag!;
+            // Перехід на Екран 2: Вибір дати
+            new DateSelectionWindow(movie, _tcp).Show();
         }
     }
 }

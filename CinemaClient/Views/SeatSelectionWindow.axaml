@@ -1,0 +1,22 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="CinemaClient.Views.SeatSelectionWindow"
+        Title="Зал" Width="800" Height="600">
+    <DockPanel Margin="20">
+        <!-- Екран -->
+        <TextBlock Text="ЕКРАН" DockPanel.Dock="Top" HorizontalAlignment="Center" Background="Gray" Width="400" TextAlignment="Center" Padding="5" Margin="0,0,0,30"/>
+        
+        <!-- Бокова панель -->
+        <!-- ВИПРАВЛЕНО: StackPanel замінено на Border, щоб працював Padding -->
+        <Border DockPanel.Dock="Right" Width="200" Background="#f9f9f9" Margin="20,0,0,0" Padding="10" CornerRadius="5">
+            <StackPanel>
+                <TextBlock Text="Ваше замовлення:" FontWeight="Bold"/>
+                <TextBlock x:Name="SelectedInfoText" Text="Місце не обрано" Margin="0,10"/>
+                <Button x:Name="BuyBtn" Content="Купити квиток" IsEnabled="False" Click="ToPayment_Click" HorizontalAlignment="Stretch"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Сітка місць -->
+        <UniformGrid x:Name="SeatsGrid" Rows="5" Columns="8" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </DockPanel>
+</Window>

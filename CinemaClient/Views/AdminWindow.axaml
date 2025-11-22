@@ -1,0 +1,13 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="CinemaClient.Views.AdminWindow"
+        Title="Адмінка" Width="400" Height="400">
+    <StackPanel Margin="20" Spacing="10">
+        <TextBlock Text="Додати новий фільм" FontWeight="Bold"/>
+        <TextBox x:Name="TitleBox" Watermark="Назва"/>
+        <TextBox x:Name="DescBox" Watermark="Опис"/>
+        <TextBox x:Name="DurBox" Watermark="Тривалість (хв)"/>
+        <Button Content="Зберегти" Click="Save_Click"/>
+        <TextBlock x:Name="ResultText" Foreground="Green"/>
+    </StackPanel>
+</Window>
