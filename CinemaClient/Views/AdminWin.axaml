@@ -1,30 +1,22 @@
 <Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="CinemaClient.Views.AdminWin" Title="Адмінка" Width="450" Height="600">
     <StackPanel Margin="20" Spacing="15">
-        <!-- Login -->
         <StackPanel x:Name="LoginP">
             <TextBlock Text="Вхід (пароль: admin)" FontSize="18" FontWeight="Bold" HorizontalAlignment="Center"/>
             <TextBox x:Name="Pass" PasswordChar="*" Watermark="Пароль"/>
             <Button Content="Увійти" Click="OnLogin" HorizontalAlignment="Stretch" Margin="0,10"/>
         </StackPanel>
-        
-        <!-- Content -->
         <ScrollViewer x:Name="MainP" IsVisible="False">
             <StackPanel Spacing="10">
                 <TextBlock Text="Новий фільм" FontWeight="Bold" FontSize="16"/>
                 <TextBox x:Name="TTitle" Watermark="Назва"/>
                 <TextBox x:Name="TDesc" Watermark="Опис"/>
                 <TextBox x:Name="TDur" Watermark="Тривалість (хв)"/>
-                
                 <StackPanel Orientation="Horizontal" Spacing="5">
                     <TextBox x:Name="TPoster" Watermark="URL або шлях до фото" Width="250"/>
                     <Button Content="Обрати..." Click="OnBrowse"/>
                 </StackPanel>
-
                 <Button Content="1. Зберегти Фільм" Click="OnAddMovie" Background="#007ACC" Foreground="White"/>
                 <TextBlock x:Name="Msg" FontWeight="Bold"/>
-                
-                <Border Height="1" Background="Gray" Margin="0,5"/>
-                
                 <StackPanel x:Name="SessP" IsEnabled="False" Spacing="5">
                     <TextBlock Text="Додати сеанс:" FontWeight="SemiBold"/>
                     <DatePicker x:Name="DDate"/>

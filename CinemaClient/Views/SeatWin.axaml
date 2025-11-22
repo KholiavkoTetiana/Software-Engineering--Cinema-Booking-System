@@ -1,15 +1,14 @@
 <Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="CinemaClient.Views.SeatWin" Title="Місця" Width="700" Height="500">
     <DockPanel Margin="20">
         <TextBlock DockPanel.Dock="Top" Text="ЕКРАН" Background="Black" Foreground="White" HorizontalAlignment="Stretch" TextAlignment="Center" Padding="5" Margin="0,0,0,20"/>
-        
-        <Border DockPanel.Dock="Right" Width="220" Background="#f9f9f9" Padding="15" Margin="20,0,0,0" CornerRadius="5">
+        <Border DockPanel.Dock="Right" Width="220" Background="#f9f9f9" Padding="15" Margin="20,0,0,0">
             <StackPanel Spacing="10">
                 <TextBlock Text="Ваше замовлення" FontWeight="Bold"/>
                 <TextBlock x:Name="Info" Text="Місце не обрано"/>
-                <Button x:Name="BuyBtn" Content="Перейти до оплати" Click="OnToPay" IsEnabled="False" HorizontalAlignment="Stretch" Background="#007ACC" Foreground="White"/>
+                <Button x:Name="BuyBtn" Content="Придбати" Click="OnToPay" IsEnabled="False" HorizontalAlignment="Stretch" Background="#007ACC" Foreground="White"/>
+                <TextBlock x:Name="Err" Foreground="Red" TextWrapping="Wrap"/>
             </StackPanel>
         </Border>
-        
         <UniformGrid x:Name="Grid" Rows="5" Columns="8" HorizontalAlignment="Center" VerticalAlignment="Center"/>
     </DockPanel>
 </Window>

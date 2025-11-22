@@ -18,11 +18,8 @@ namespace CinemaClient.Views {
             for(int r=1; r<=5; r++) 
                 for(int n=1; n<=8; n++) {
                     var b = new Button { Content=$"{r}-{n}", Width=45, Height=45, Margin=new(3) };
-                    if(taken.Any(t => t.Row==r && t.SeatNumber==n)) { 
-                        b.Background=Brushes.Red; b.IsEnabled=false; // Зайняте місце
-                    } else { 
-                        b.Click += OnSeat; b.Tag = new Ticket { Row=r, SeatNumber=n }; b.Background=Brushes.LightGreen; 
-                    }
+                    if(taken.Any(t => t.Row==r && t.SeatNumber==n)) { b.Background=Brushes.Red; b.IsEnabled=false; } 
+                    else { b.Click += OnSeat; b.Tag = new Ticket { Row=r, SeatNumber=n }; b.Background=Brushes.LightGreen; }
                     Grid.Children.Add(b);
                 }
         }
@@ -32,11 +29,14 @@ namespace CinemaClient.Views {
             Info.Text = $"Ряд: {sel.Row}\nМісце: {sel.SeatNumber}\nЦіна: {sess.Price} грн";
             BuyBtn.IsEnabled = true;
         }
-        void OnToPay(object s, RoutedEventArgs e) {
-            if(sel == null) return;
+        async void OnToPay(object s, RoutedEventArgs e) {
+            if(App.CurrentUser == null) { Err.Text = "Спочатку увійдіть в акаунт!"; return; }
             sel.SessionId = sess.Id;
-            var w = new PaymentWin(sel, sess.Price); w.Show(); w.Activate();
-            Close();
+            sel.CustomerName = App.CurrentUser.Name;
+            sel.CustomerPhone = App.CurrentUser.Phone;
+            var res = await tcp.Send("BOOK", JsonConvert.SerializeObject(sel));
+            if(res.JsonData == "OK") { Info.Text = "КУПЛЕНО!"; BuyBtn.IsEnabled=false; } 
+            else Err.Text = "Помилка!";
         }
     }
 }

@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("CinemaServer")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+88bb9c66ce3d87d97378f0d4bdf1b62be394ca5f")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+296152d1e4e5a578d529b4f0a1b9bf6c8ea99de4")]
 [assembly: System.Reflection.AssemblyProductAttribute("CinemaServer")]
 [assembly: System.Reflection.AssemblyTitleAttribute("CinemaServer")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

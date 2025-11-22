@@ -29,7 +29,6 @@ class Program {
                 var req = JsonConvert.DeserializeObject<NetworkPacket>(json);
                 if(req == null) continue;
                 var resp = new NetworkPacket { Command = req.Command };
-                
                 Console.WriteLine("CMD: " + req.Command);
 
                 if(req.Command == "GET_MOVIES") resp.JsonData = JsonConvert.SerializeObject(db.GetAllMovies());
@@ -38,6 +37,18 @@ class Program {
                 else if(req.Command == "BOOK") {
                     var t = JsonConvert.DeserializeObject<Ticket>(req.JsonData);
                     resp.JsonData = db.Book(t) ? "OK" : "FAIL";
+                }
+                else if(req.Command == "REGISTER") {
+                    var u = JsonConvert.DeserializeObject<User>(req.JsonData);
+                    resp.JsonData = db.Register(u) ? "OK" : "FAIL";
+                }
+                else if(req.Command == "LOGIN") {
+                    var u = JsonConvert.DeserializeObject<User>(req.JsonData);
+                    var found = db.Login(u.Phone, u.Password);
+                    resp.JsonData = found != null ? JsonConvert.SerializeObject(found) : "FAIL";
+                }
+                else if(req.Command == "GET_HISTORY") {
+                    resp.JsonData = JsonConvert.SerializeObject(db.GetUserHistory(req.JsonData));
                 }
                 else if(req.Command == "ADD_MOVIE") {
                     var m = JsonConvert.DeserializeObject<Movie>(req.JsonData);

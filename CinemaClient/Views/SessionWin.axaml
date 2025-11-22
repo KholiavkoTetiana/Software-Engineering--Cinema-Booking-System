@@ -1,17 +1,15 @@
 <Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:m="clr-namespace:CinemaModels;assembly=CinemaClient" x:Class="CinemaClient.Views.SessionWin" Title="Сеанси" Width="400" Height="400">
     <StackPanel Margin="20">
         <TextBlock x:Name="TitleTxt" FontSize="20" FontWeight="Bold" Margin="0,0,0,10"/>
-        <TextBlock Text="Оберіть час:" Foreground="Gray"/>
-        <ListBox x:Name="SList" Height="300" Background="Transparent">
+        <ListBox x:Name="SList" Height="300">
             <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="m:Session">
-                    <Border Padding="10" Margin="5" Background="White" CornerRadius="5" BoxShadow="0 2 5 0 LightGray">
+                    <Border Padding="10" Margin="5" Background="White" CornerRadius="5">
                         <StackPanel Orientation="Horizontal" Spacing="15">
-                            <TextBlock Text="{Binding DateOnly}" FontWeight="Bold" VerticalAlignment="Center"/>
-                            <TextBlock Text="{Binding TimeOnly}" FontSize="16" VerticalAlignment="Center"/>
-                            <TextBlock Text="{Binding HallName}" Foreground="Gray" VerticalAlignment="Center"/>
-                            <TextBlock Text="{Binding Price, StringFormat='{}{0} грн'}" FontWeight="Bold" VerticalAlignment="Center"/>
-                            <Button Content="Обрати" Click="OnPick" Tag="{Binding}" Background="#333" Foreground="White"/>
+                            <TextBlock Text="{Binding DateOnly}" FontWeight="Bold"/>
+                            <TextBlock Text="{Binding TimeOnly}"/>
+                            <TextBlock Text="{Binding Price, StringFormat='{}{0} грн'}"/>
+                            <Button Content="Обрати" Click="OnPick" Tag="{Binding}"/>
                         </StackPanel>
                     </Border>
                 </DataTemplate>

@@ -5,7 +5,7 @@ namespace CinemaModels {
         public string Title { get; set; } = "";
         public string Description { get; set; } = "";
         public int DurationMinutes { get; set; }
-        public string PosterUrl { get; set; } = ""; // Шлях до файлу
+        public string PosterUrl { get; set; } = "";
     }
     public class Session {
         public long Id { get; set; }
@@ -22,12 +22,18 @@ namespace CinemaModels {
         public long SessionId { get; set; }
         public int Row { get; set; }
         public int SeatNumber { get; set; }
-        // Дані клієнта
         public string CustomerName { get; set; } = "";
         public string CustomerPhone { get; set; } = "";
-        public string CustomerEmail { get; set; } = "";
-        public string CardNumber { get; set; } = "";
         public bool IsPaid { get; set; }
+        // Додатково для історії
+        public string MovieTitle { get; set; } = "";
+        public string SessionDate { get; set; } = "";
+    }
+    public class User {
+        public long Id { get; set; }
+        public string Phone { get; set; } = "";
+        public string Password { get; set; } = ""; // У реальному житті хешувати!
+        public string Name { get; set; } = "";
     }
     public class NetworkPacket {
         public string Command { get; set; } = "";
