@@ -26,14 +26,11 @@ build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
 [/Users/getapple/CinemaProject/CinemaClient/MainWindow.axaml]
 build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
 
-[/Users/getapple/CinemaProject/CinemaClient/Views/AdminWindow.axaml]
+[/Users/getapple/CinemaProject/CinemaClient/Views/AdminWin.axaml]
 build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
 
-[/Users/getapple/CinemaProject/CinemaClient/Views/DateSelectionWindow.axaml]
+[/Users/getapple/CinemaProject/CinemaClient/Views/SeatWin.axaml]
 build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
 
-[/Users/getapple/CinemaProject/CinemaClient/Views/PaymentWindow.axaml]
-build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
-
-[/Users/getapple/CinemaProject/CinemaClient/Views/SeatSelectionWindow.axaml]
+[/Users/getapple/CinemaProject/CinemaClient/Views/SessionWin.axaml]
 build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml

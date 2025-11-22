@@ -1,14 +1,3 @@
-<Application xmlns="https://github.com/avaloniaui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:local="using:CinemaClient"
-             x:Class="CinemaClient.App">
-    <Application.DataTemplates>
-        <local:ViewLocator/>
-    </Application.DataTemplates>
-
-    <Application.Styles>
-        <FluentTheme/>
-        <!-- Підключаємо наш файл стилів -->
-        <StyleInclude Source="/Assets/Styles.axaml"/>
-    </Application.Styles>
+<Application xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="CinemaClient.App">
+    <Application.Styles><FluentTheme/></Application.Styles>
 </Application>

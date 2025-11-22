@@ -1,49 +1,27 @@
-<Window xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:models="clr-namespace:CinemaModels;assembly=CinemaClient"
-        x:Class="CinemaClient.MainWindow"
-        Title="Multiplex Clone" Width="900" Height="600">
-  <Grid>
-    <Grid.RowDefinitions>
-      <RowDefinition Height="60"/>
-      <RowDefinition Height="*"/>
-    </Grid.RowDefinitions>
-    
-    <!-- Header -->
-    <StackPanel Orientation="Horizontal" Background="#1a1a1a" VerticalAlignment="Stretch">
-        <TextBlock Text="CINEMA" Foreground="White" VerticalAlignment="Center" Margin="20,0" FontWeight="Bold" FontSize="20"/>
-        <Button Content="Адмін панель" Click="OpenAdmin_Click" Background="Transparent" Foreground="Gray" Margin="10"/>
-        <Button Content="Оновити" Click="Refresh_Click" Margin="10"/>
-    </StackPanel>
-
-    <ScrollViewer Grid.Row="1">
-        <ItemsControl x:Name="MoviesList">
-            <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                    <WrapPanel HorizontalAlignment="Center"/>
-                </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-            <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="models:Movie">
-                    <Border Width="200" Margin="15" Background="#f0f0f0" CornerRadius="8" ClipToBounds="True">
-                         <!-- Обробка натискання на весь блок -->
-                        <Button Background="Transparent" Click="Movie_Click" Tag="{Binding}">
-                            <StackPanel>
-                                <!-- Заглушка для постера (кольоровий блок) -->
-                                <Panel Height="280" Background="LightSlateGray">
-                                     <TextBlock Text="{Binding Title}" VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="White" TextWrapping="Wrap"/>
-                                </Panel>
-                                <StackPanel Margin="10">
-                                    <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="16"/>
-                                    <!-- ВИПРАВЛЕНО ТУТ: Додано {} перед {0} -->
-                                    <TextBlock Text="{Binding DurationMinutes, StringFormat='{}{0} хв'}" Foreground="Gray"/>
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:m="clr-namespace:CinemaModels;assembly=CinemaClient" x:Class="CinemaClient.MainWindow" Title="Кінотеатр" Width="800" Height="600">
+    <Grid RowDefinitions="50,*">
+        <StackPanel Orientation="Horizontal" Background="#333">
+            <TextBlock Text=" Multiplex Clone " Foreground="White" VerticalAlignment="Center" FontSize="20" FontWeight="Bold"/>
+            <Button Content="Оновити" Click="OnRefresh" Margin="10,5"/>
+            <Button Content="Адмін Панель" Click="OnAdmin" Margin="10,5" Background="Gray"/>
+        </StackPanel>
+        <ScrollViewer Grid.Row="1">
+            <ItemsControl x:Name="List">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="m:Movie">
+                        <Border Width="200" Height="300" Margin="10" Background="LightGray" CornerRadius="5">
+                            <Button Click="OnMovie" Tag="{Binding}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="Transparent">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="16" TextWrapping="Wrap" HorizontalAlignment="Center" Margin="0,50,0,0"/>
+                                    <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Margin="5"/>
+                                    <TextBlock Text="{Binding DurationMinutes, StringFormat='{}{0} хв'}" HorizontalAlignment="Center"/>
                                 </StackPanel>
-                            </StackPanel>
-                        </Button>
-                    </Border>
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
-        </ItemsControl>
-    </ScrollViewer>
-  </Grid>
+                            </Button>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </Grid>
 </Window>

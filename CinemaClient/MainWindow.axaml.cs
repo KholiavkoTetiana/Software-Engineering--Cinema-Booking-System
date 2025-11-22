@@ -3,43 +3,18 @@ using Avalonia.Interactivity;
 using CinemaModels;
 using Newtonsoft.Json;
 using System.Collections.Generic;
-using CinemaClient.Views;
-
-namespace CinemaClient
-{
-    public partial class MainWindow : Window
-    {
-        private TcpService _tcp = new TcpService();
-
-        public MainWindow()
-        {
-            InitializeComponent();
-            LoadMovies();
+namespace CinemaClient {
+    public partial class MainWindow : Window {
+        TcpService tcp = new TcpService();
+        public MainWindow() { InitializeComponent(); OnRefresh(null, null); }
+        async void OnRefresh(object s, RoutedEventArgs e) {
+            var res = await tcp.Send("GET_MOVIES");
+            if(res.JsonData.StartsWith("[")) List.ItemsSource = JsonConvert.DeserializeObject<List<Movie>>(res.JsonData);
         }
-
-        private async void LoadMovies()
-        {
-            var packet = new NetworkPacket { Command = "GET_MOVIES" };
-            var response = await _tcp.SendRequestAsync(packet);
-            if (!string.IsNullOrEmpty(response.JsonData))
-            {
-                MoviesList.ItemsSource = JsonConvert.DeserializeObject<List<Movie>>(response.JsonData);
-            }
-        }
-
-        private void Refresh_Click(object? sender, RoutedEventArgs e) => LoadMovies();
-
-        private void OpenAdmin_Click(object? sender, RoutedEventArgs e)
-        {
-            new AdminWindow(_tcp).Show();
-        }
-
-        private void Movie_Click(object? sender, RoutedEventArgs e)
-        {
-            var btn = (Button)sender!;
-            var movie = (Movie)btn.Tag!;
-            // Перехід на Екран 2: Вибір дати
-            new DateSelectionWindow(movie, _tcp).Show();
+        void OnAdmin(object s, RoutedEventArgs e) { new Views.AdminWin().Show(); }
+        void OnMovie(object s, RoutedEventArgs e) { 
+            var m = (s as Button).Tag as Movie;
+            new Views.SessionWin(m).Show();
         }
     }
 }
