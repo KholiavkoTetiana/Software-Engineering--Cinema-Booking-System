@@ -5,7 +5,7 @@ using System;
 
 namespace CinemaServer {
     public class DatabaseService {
-        private readonly string _connStr = "Data Source=cinema_v4.db";
+        private readonly string _connStr = "Data Source=cinema_v6.db"; // v6 для певності
         public DatabaseService() { Initialize(); }
         private void Initialize() {
             using var conn = new SqliteConnection(_connStr);
@@ -13,7 +13,12 @@ namespace CinemaServer {
             var sql = @"
                 CREATE TABLE IF NOT EXISTS Movies (Id INTEGER PRIMARY KEY AUTOINCREMENT, Title TEXT, Description TEXT, Duration INTEGER, PosterUrl TEXT);
                 CREATE TABLE IF NOT EXISTS Sessions (Id INTEGER PRIMARY KEY AUTOINCREMENT, MovieId INTEGER, HallName TEXT, StartTime TEXT, Price DECIMAL);
-                CREATE TABLE IF NOT EXISTS Tickets (Id INTEGER PRIMARY KEY AUTOINCREMENT, SessionId INTEGER, Row INTEGER, SeatNumber INTEGER, CustomerName TEXT, CustomerPhone TEXT, IsPaid INTEGER);
+                CREATE TABLE IF NOT EXISTS Tickets (
+                    Id INTEGER PRIMARY KEY AUTOINCREMENT, 
+                    SessionId INTEGER, Row INTEGER, SeatNumber INTEGER, 
+                    CustomerName TEXT, CustomerPhone TEXT, CustomerEmail TEXT, CardNumber TEXT, 
+                    IsPaid INTEGER
+                );
                 CREATE TABLE IF NOT EXISTS Users (Id INTEGER PRIMARY KEY AUTOINCREMENT, Phone TEXT UNIQUE, Password TEXT, Name TEXT);";
             using var cmd = new SqliteCommand(sql, conn);
             cmd.ExecuteNonQuery();
@@ -49,13 +54,18 @@ namespace CinemaServer {
             var chk = new SqliteCommand("SELECT COUNT(*) FROM Tickets WHERE SessionId=@s AND Row=@r AND SeatNumber=@n", conn);
             chk.Parameters.AddWithValue("@s", t.SessionId); chk.Parameters.AddWithValue("@r", t.Row); chk.Parameters.AddWithValue("@n", t.SeatNumber);
             if((long)chk.ExecuteScalar() > 0) return false;
-            var cmd = new SqliteCommand("INSERT INTO Tickets (SessionId, Row, SeatNumber, CustomerName, CustomerPhone, IsPaid) VALUES (@s, @r, @n, @nm, @ph, 1)", conn);
-            cmd.Parameters.AddWithValue("@s", t.SessionId); cmd.Parameters.AddWithValue("@r", t.Row); cmd.Parameters.AddWithValue("@n", t.SeatNumber);
-            cmd.Parameters.AddWithValue("@nm", t.CustomerName); cmd.Parameters.AddWithValue("@ph", t.CustomerPhone);
+            
+            var cmd = new SqliteCommand("INSERT INTO Tickets (SessionId, Row, SeatNumber, CustomerName, CustomerPhone, CustomerEmail, CardNumber, IsPaid) VALUES (@s, @r, @n, @nm, @ph, @em, @cd, 1)", conn);
+            cmd.Parameters.AddWithValue("@s", t.SessionId); 
+            cmd.Parameters.AddWithValue("@r", t.Row); 
+            cmd.Parameters.AddWithValue("@n", t.SeatNumber);
+            cmd.Parameters.AddWithValue("@nm", t.CustomerName); 
+            cmd.Parameters.AddWithValue("@ph", t.CustomerPhone);
+            cmd.Parameters.AddWithValue("@em", t.CustomerEmail);
+            cmd.Parameters.AddWithValue("@cd", t.CardNumber);
             cmd.ExecuteNonQuery();
             return true;
         }
-        // --- USERS ---
         public bool Register(User u) {
             try {
                 using var conn = new SqliteConnection(_connStr); conn.Open();
@@ -65,7 +75,7 @@ namespace CinemaServer {
                 return true;
             } catch { return false; }
         }
-        public User? Login(string phone, string pass) {
+        public User Login(string phone, string pass) {
             using var conn = new SqliteConnection(_connStr); conn.Open();
             var cmd = new SqliteCommand("SELECT * FROM Users WHERE Phone=@p AND Password=@pw", conn);
             cmd.Parameters.AddWithValue("@p", phone); cmd.Parameters.AddWithValue("@pw", pass);
@@ -76,7 +86,6 @@ namespace CinemaServer {
         public List<Ticket> GetUserHistory(string phone) {
             var list = new List<Ticket>();
             using var conn = new SqliteConnection(_connStr); conn.Open();
-            // JOIN для отримання назви фільму і дати
             var sql = @"
                 SELECT t.*, m.Title, s.StartTime 
                 FROM Tickets t 
@@ -92,7 +101,6 @@ namespace CinemaServer {
             });
             return list;
         }
-        // --- ADMIN ---
         public long AddMovie(Movie m) {
             using var conn = new SqliteConnection(_connStr); conn.Open();
             var cmd = new SqliteCommand("INSERT INTO Movies (Title, Description, Duration, PosterUrl) VALUES (@t, @d, @u, @p); SELECT last_insert_rowid();", conn);

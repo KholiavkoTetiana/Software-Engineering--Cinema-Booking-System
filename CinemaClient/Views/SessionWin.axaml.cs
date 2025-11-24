@@ -14,7 +14,7 @@ namespace CinemaClient.Views {
         }
         void OnPick(object s, RoutedEventArgs e) {
             var sess = (s as Button).Tag as Session;
-            new SeatWin(sess).Show(); Close();
+            var w = new SeatWin(sess); w.Show(); w.Activate(); Close();
         }
     }
 }

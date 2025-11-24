@@ -4,6 +4,7 @@ using Avalonia.Platform.Storage;
 using CinemaModels;
 using Newtonsoft.Json;
 using System;
+using System.Collections.Generic;
 namespace CinemaClient.Views {
     public partial class AdminWin : Window {
         TcpService tcp = new TcpService();

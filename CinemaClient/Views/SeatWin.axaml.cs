@@ -29,14 +29,11 @@ namespace CinemaClient.Views {
             Info.Text = $"Ряд: {sel.Row}\nМісце: {sel.SeatNumber}\nЦіна: {sess.Price} грн";
             BuyBtn.IsEnabled = true;
         }
-        async void OnToPay(object s, RoutedEventArgs e) {
-            if(App.CurrentUser == null) { Err.Text = "Спочатку увійдіть в акаунт!"; return; }
+        void OnToPay(object s, RoutedEventArgs e) {
+            if(sel == null) return;
             sel.SessionId = sess.Id;
-            sel.CustomerName = App.CurrentUser.Name;
-            sel.CustomerPhone = App.CurrentUser.Phone;
-            var res = await tcp.Send("BOOK", JsonConvert.SerializeObject(sel));
-            if(res.JsonData == "OK") { Info.Text = "КУПЛЕНО!"; BuyBtn.IsEnabled=false; } 
-            else Err.Text = "Помилка!";
+            var w = new PaymentWin(sel, sess.Price); w.Show(); w.Activate();
+            Close();
         }
     }
 }

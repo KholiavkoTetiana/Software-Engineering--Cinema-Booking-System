@@ -22,17 +22,23 @@ namespace CinemaModels {
         public long SessionId { get; set; }
         public int Row { get; set; }
         public int SeatNumber { get; set; }
+        
+        // Розширені дані (тепер вони точно є!)
         public string CustomerName { get; set; } = "";
         public string CustomerPhone { get; set; } = "";
+        public string CustomerEmail { get; set; } = ""; // Додано
+        public string CardNumber { get; set; } = "";    // Додано
+        
         public bool IsPaid { get; set; }
-        // Додатково для історії
+        
+        // Для історії
         public string MovieTitle { get; set; } = "";
         public string SessionDate { get; set; } = "";
     }
     public class User {
         public long Id { get; set; }
         public string Phone { get; set; } = "";
-        public string Password { get; set; } = ""; // У реальному житті хешувати!
+        public string Password { get; set; } = "";
         public string Name { get; set; } = "";
     }
     public class NetworkPacket {

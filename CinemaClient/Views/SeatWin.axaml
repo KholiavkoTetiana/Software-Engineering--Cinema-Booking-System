@@ -5,8 +5,7 @@
             <StackPanel Spacing="10">
                 <TextBlock Text="Ваше замовлення" FontWeight="Bold"/>
                 <TextBlock x:Name="Info" Text="Місце не обрано"/>
-                <Button x:Name="BuyBtn" Content="Придбати" Click="OnToPay" IsEnabled="False" HorizontalAlignment="Stretch" Background="#007ACC" Foreground="White"/>
-                <TextBlock x:Name="Err" Foreground="Red" TextWrapping="Wrap"/>
+                <Button x:Name="BuyBtn" Content="Перейти до оплати" Click="OnToPay" IsEnabled="False" HorizontalAlignment="Stretch" Background="#007ACC" Foreground="White"/>
             </StackPanel>
         </Border>
         <UniformGrid x:Name="Grid" Rows="5" Columns="8" HorizontalAlignment="Center" VerticalAlignment="Center"/>

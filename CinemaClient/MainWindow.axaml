@@ -14,7 +14,6 @@
                 <Button x:Name="BtnLogout" Content="Вихід" Click="OnLogout" IsVisible="False" Margin="5,0"/>
             </StackPanel>
         </StackPanel>
-        
         <ScrollViewer Grid.Row="1">
             <ItemsControl x:Name="List">
                 <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel HorizontalAlignment="Center"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
