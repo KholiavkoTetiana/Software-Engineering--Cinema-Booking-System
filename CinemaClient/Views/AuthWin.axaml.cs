@@ -16,9 +16,11 @@ namespace CinemaClient.Views {
             } else LMsg.Text = "Невірні дані";
         }
         async void OnReg(object s, RoutedEventArgs e) {
+            if(string.IsNullOrWhiteSpace(RPhone.Text) || string.IsNullOrWhiteSpace(RPass.Text)) { RMsg.Text="Заповніть поля!"; return; }
             var u = new User { Name=RName.Text, Phone=RPhone.Text, Password=RPass.Text };
             var res = await tcp.Send("REGISTER", JsonConvert.SerializeObject(u));
-            RMsg.Text = res.JsonData == "OK" ? "Успішно! Увійдіть." : "Помилка (номер існує?)";
+            if (res.JsonData == "OK") RMsg.Text = "Успішно! Увійдіть.";
+            else RMsg.Text = "Помилка: телефон вже існує!";
         }
     }
 }

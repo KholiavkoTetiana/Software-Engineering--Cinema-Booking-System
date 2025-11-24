@@ -1,0 +1,29 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:m="clr-namespace:CinemaModels;assembly=CinemaClient" x:Class="CinemaClient.Views.AdminDelWin" Title="Видалити сеанс/фільм" Width="600" Height="500">
+    <TabControl>
+        <TabItem Header="Видалити Фільм">
+            <ListBox x:Name="MList">
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="m:Movie">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <Button Content="X" Background="Red" Foreground="White" Click="OnDelMovie" Tag="{Binding}"/>
+                            <TextBlock Text="{Binding Title}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </TabItem>
+        <TabItem Header="Видалити Сеанс">
+            <ListBox x:Name="SList">
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="m:Session">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <Button Content="X" Background="Red" Foreground="White" Click="OnDelSess" Tag="{Binding}"/>
+                            <TextBlock Text="{Binding FullInfo}" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding MovieTitle}" FontWeight="Bold" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </TabItem>
+    </TabControl>
+</Window>

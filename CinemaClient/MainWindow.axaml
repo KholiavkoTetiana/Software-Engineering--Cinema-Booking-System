@@ -5,8 +5,15 @@
     <Grid RowDefinitions="60,*">
         <StackPanel Orientation="Horizontal" Background="#222">
             <TextBlock Text=" MULTIPLEX " Foreground="White" VerticalAlignment="Center" FontSize="24" FontWeight="Bold" Margin="20,0"/>
+            
+            <!-- Кнопки для всіх -->
             <Button Content="Оновити" Click="OnRefresh" Margin="10"/>
-            <Button Content="Адмін" Click="OnAdmin" Margin="10" Background="#444" Foreground="White"/>
+            
+            <!-- Кнопки Адміна -->
+            <StackPanel Orientation="Horizontal" x:Name="AdminPanel" IsVisible="False">
+                <Button Content="Додати фільм/сеанс" Click="OnAdd" Margin="10" Background="Green" Foreground="White"/>
+                <Button Content="Видалити сеанс" Click="OnDelSession" Margin="10" Background="Red" Foreground="White"/>
+            </StackPanel>
             
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="20,0">
                 <Button x:Name="BtnLogin" Content="Вхід / Реєстрація" Click="OnLogin" Background="Gold" Foreground="Black"/>
@@ -20,15 +27,17 @@
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="m:Movie">
                         <Border Width="220" Height="380" Margin="15" Background="#f0f0f0" CornerRadius="8" BoxShadow="0 4 10 0 Gray">
-                            <Button Click="OnMovie" Tag="{Binding}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="Transparent">
-                                <StackPanel>
-                                    <Image Height="300" Stretch="UniformToFill" asyncImageLoader:ImageLoader.Source="{Binding PosterUrl}"/>
-                                    <StackPanel Margin="10">
-                                        <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="16" TextTrimming="CharacterEllipsis"/>
-                                        <TextBlock Text="{Binding DurationMinutes, StringFormat='{}{0} хв'}" Foreground="Gray"/>
+                            <Grid>
+                                <Button Click="OnMovie" Tag="{Binding}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="Transparent">
+                                    <StackPanel>
+                                        <Image Height="300" Stretch="UniformToFill" asyncImageLoader:ImageLoader.Source="{Binding PosterUrl}"/>
+                                        <StackPanel Margin="10">
+                                            <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="16" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding DurationMinutes, StringFormat='{}{0} хв'}" Foreground="Gray"/>
+                                        </StackPanel>
                                     </StackPanel>
-                                </StackPanel>
-                            </Button>
+                                </Button>
+                            </Grid>
                         </Border>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>

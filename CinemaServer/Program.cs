@@ -31,7 +31,14 @@ class Program {
                 var resp = new NetworkPacket { Command = req.Command };
                 Console.WriteLine("CMD: " + req.Command);
 
-                if(req.Command == "GET_MOVIES") resp.JsonData = JsonConvert.SerializeObject(db.GetAllMovies());
+                if(req.Command == "GET_MOVIES") {
+                    // Якщо адмін - всі фільми, якщо ні - тільки з сеансами
+                    bool isAdmin = req.JsonData == "ADMIN";
+                    resp.JsonData = JsonConvert.SerializeObject(db.GetAllMovies(isAdmin));
+                }
+                else if(req.Command == "GET_ALL_SESSIONS") {
+                    resp.JsonData = JsonConvert.SerializeObject(db.GetAllSessions());
+                }
                 else if(req.Command == "GET_SESSIONS") resp.JsonData = JsonConvert.SerializeObject(db.GetSessions(long.Parse(req.JsonData)));
                 else if(req.Command == "GET_TAKEN") resp.JsonData = JsonConvert.SerializeObject(db.GetTickets(long.Parse(req.JsonData)));
                 else if(req.Command == "BOOK") {
@@ -56,7 +63,15 @@ class Program {
                 }
                 else if(req.Command == "ADD_SESSION") {
                     var s = JsonConvert.DeserializeObject<Session>(req.JsonData);
-                    db.AddSession(s);
+                    bool ok = db.AddSession(s);
+                    resp.JsonData = ok ? "OK" : "BUSY";
+                }
+                else if(req.Command == "DEL_MOVIE") {
+                    db.DeleteMovie(long.Parse(req.JsonData));
+                    resp.JsonData = "OK";
+                }
+                else if(req.Command == "DEL_SESSION") {
+                    db.DeleteSession(long.Parse(req.JsonData));
                     resp.JsonData = "OK";
                 }
 

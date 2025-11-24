@@ -13,25 +13,25 @@ namespace CinemaModels {
         public string HallName { get; set; } = "";
         public DateTime StartTime { get; set; }
         public decimal Price { get; set; }
+        
+        // Поля для відображення
         public string TimeOnly => StartTime.ToString("HH:mm");
         public string DateOnly => StartTime.ToString("dd.MM.yyyy");
         public string FullInfo => $"{DateOnly} {TimeOnly} | {HallName} | {Price} грн";
+        
+        // Поле для зв'язку (буде заповнено на клієнті при отриманні списку всіх сеансів)
+        public string MovieTitle { get; set; } = "";
     }
     public class Ticket {
         public long Id { get; set; }
         public long SessionId { get; set; }
         public int Row { get; set; }
         public int SeatNumber { get; set; }
-        
-        // Розширені дані (тепер вони точно є!)
         public string CustomerName { get; set; } = "";
         public string CustomerPhone { get; set; } = "";
-        public string CustomerEmail { get; set; } = ""; // Додано
-        public string CardNumber { get; set; } = "";    // Додано
-        
+        public string CustomerEmail { get; set; } = "";
+        public string CardNumber { get; set; } = "";
         public bool IsPaid { get; set; }
-        
-        // Для історії
         public string MovieTitle { get; set; } = "";
         public string SessionDate { get; set; } = "";
     }
@@ -40,6 +40,7 @@ namespace CinemaModels {
         public string Phone { get; set; } = "";
         public string Password { get; set; } = "";
         public string Name { get; set; } = "";
+        public bool IsAdmin { get; set; }
     }
     public class NetworkPacket {
         public string Command { get; set; } = "";
