@@ -32,7 +32,6 @@ class Program {
                 Console.WriteLine("CMD: " + req.Command);
 
                 if(req.Command == "GET_MOVIES") {
-                    // Якщо адмін - всі фільми, якщо ні - тільки з сеансами
                     bool isAdmin = req.JsonData == "ADMIN";
                     resp.JsonData = JsonConvert.SerializeObject(db.GetAllMovies(isAdmin));
                 }
@@ -56,6 +55,9 @@ class Program {
                 }
                 else if(req.Command == "GET_HISTORY") {
                     resp.JsonData = JsonConvert.SerializeObject(db.GetUserHistory(req.JsonData));
+                }
+                else if(req.Command == "GET_ALL_TICKETS") {
+                    resp.JsonData = JsonConvert.SerializeObject(db.GetUserHistory("ALL"));
                 }
                 else if(req.Command == "ADD_MOVIE") {
                     var m = JsonConvert.DeserializeObject<Movie>(req.JsonData);

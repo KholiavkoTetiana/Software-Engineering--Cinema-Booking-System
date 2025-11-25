@@ -11,7 +11,9 @@
             
             <!-- Кнопки Адміна -->
             <StackPanel Orientation="Horizontal" x:Name="AdminPanel" IsVisible="False">
-                <Button Content="Додати фільм/сеанс" Click="OnAdd" Margin="10" Background="Green" Foreground="White"/>
+                <!-- [ВИПРАВЛЕНО] Кнопка "Всі квитки" винесена сюди -->
+                <Button Content="Всі Куплені Квитки" Click="OnAllTickets" Margin="10" Background="Orange" Foreground="Black"/>
+                <Button Content="Управління фільмами" Click="OnAdd" Margin="10" Background="Green" Foreground="White"/>
                 <Button Content="Видалити сеанс" Click="OnDelSession" Margin="10" Background="Red" Foreground="White"/>
             </StackPanel>
             
@@ -37,6 +39,7 @@
                                         </StackPanel>
                                     </StackPanel>
                                 </Button>
+           
                             </Grid>
                         </Border>
                     </DataTemplate>

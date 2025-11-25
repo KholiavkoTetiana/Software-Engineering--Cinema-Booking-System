@@ -44,9 +44,10 @@ namespace CinemaClient.Views {
                     }
                 }
                 Msg.Text = $"Додано: {added}, Зайнято: {busy}";
-                TTimes.Text = "";
+                TTimes.Text = ""; // [ВИПРАВЛЕНО] Очищаємо тільки години
             } catch { Msg.Text = "Помилка формату!"; }
         }
+        // [ВИПРАВЛЕНО] Повне очищення форми
         void OnClear(object s, RoutedEventArgs e) {
             TTitle.Text=""; TDesc.Text=""; TDur.Text=""; TPoster.Text="";
             mid = -1; SessP.IsEnabled = false; Msg.Text=""; TTimes.Text="";

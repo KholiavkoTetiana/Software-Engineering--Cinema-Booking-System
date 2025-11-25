@@ -1,4 +1,4 @@
-<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="CinemaClient.Views.AdminAddWin" Title="Додати фільм/сеанс" Width="450" Height="650">
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="CinemaClient.Views.AdminAddWin" Title="Додати фільм/сеанс" Width="450" Height="700">
     <ScrollViewer>
         <StackPanel Margin="20" Spacing="10">
             <TextBlock Text="КРОК 1: Додати Фільм" FontWeight="Bold" FontSize="16"/>
@@ -9,10 +9,8 @@
                 <TextBox x:Name="TPoster" Watermark="URL або шлях до фото" Width="250"/>
                 <Button Content="Обрати..." Click="OnBrowse"/>
             </StackPanel>
-            <StackPanel Orientation="Horizontal" Spacing="10">
-                <Button Content="Зберегти Фільм" Click="OnAddMovie" Background="#007ACC" Foreground="White"/>
-                <Button Content="Очистити все" Click="OnClear" Background="Gray" Foreground="White"/>
-            </StackPanel>
+            <Button Content="Зберегти Фільм" Click="OnAddMovie" Background="#007ACC" Foreground="White"/>
+            
             <TextBlock x:Name="Msg" FontWeight="Bold"/>
             
             <StackPanel x:Name="SessP" IsEnabled="False" Spacing="5">
@@ -24,6 +22,9 @@
                 <TextBlock Text="Зал:"/> <TextBox x:Name="THall" Watermark="доступні: RED, BLUE, KIDS"/>
                 <Button Content="Згенерувати Сеанси" Click="OnAddSess" Background="Green" Foreground="White" Margin="0,10,0,0"/>
             </StackPanel>
+
+            <!-- [ВИПРАВЛЕНО] Кнопка очищення внизу -->
+            <Button Content="Очистити (новий фільм)" Click="OnClear" Background="Gray" Foreground="White" Margin="0,20,0,0"/>
         </StackPanel>
     </ScrollViewer>
 </Window>

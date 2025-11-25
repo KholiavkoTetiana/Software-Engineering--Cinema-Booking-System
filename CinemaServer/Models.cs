@@ -6,6 +6,7 @@ namespace CinemaModels {
         public string Description { get; set; } = "";
         public int DurationMinutes { get; set; }
         public string PosterUrl { get; set; } = "";
+        public bool IsAdmin { get; set; } 
     }
     public class Session {
         public long Id { get; set; }
@@ -13,13 +14,9 @@ namespace CinemaModels {
         public string HallName { get; set; } = "";
         public DateTime StartTime { get; set; }
         public decimal Price { get; set; }
-        
-        // Поля для відображення
         public string TimeOnly => StartTime.ToString("HH:mm");
         public string DateOnly => StartTime.ToString("dd.MM.yyyy");
         public string FullInfo => $"{DateOnly} {TimeOnly} | {HallName} | {Price} грн";
-        
-        // Поле для зв'язку (буде заповнено на клієнті при отриманні списку всіх сеансів)
         public string MovieTitle { get; set; } = "";
     }
     public class Ticket {
@@ -34,6 +31,7 @@ namespace CinemaModels {
         public bool IsPaid { get; set; }
         public string MovieTitle { get; set; } = "";
         public string SessionDate { get; set; } = "";
+        public string FullInfo => $"{MovieTitle} | {SessionDate} | Ряд {Row} Місце {SeatNumber} | {CustomerName} ({CustomerPhone})";
     }
     public class User {
         public long Id { get; set; }

@@ -5,7 +5,7 @@ using System;
 
 namespace CinemaServer {
     public class DatabaseService {
-        private readonly string _connStr = "Data Source=cinema_final_v5.db";
+        private readonly string _connStr = "Data Source=cinema_final_v11.db";
         public DatabaseService() { Initialize(); }
         private void Initialize() {
             using var conn = new SqliteConnection(_connStr);
@@ -24,13 +24,16 @@ namespace CinemaServer {
             cmd.ExecuteNonQuery();
         }
         
-        // КЛІЄНТ: Отримати фільми (тільки ті, що мають сеанси)
-        public List<Movie> GetAllMovies(bool includeEmpty = false) {
+        // [ВАЖЛИВО] isAdmin=false -> Тільки фільми з сеансами
+        public List<Movie> GetAllMovies(bool isAdmin) {
             var list = new List<Movie>();
             using var conn = new SqliteConnection(_connStr); conn.Open();
+            
             string sql;
-            if (includeEmpty) sql = "SELECT * FROM Movies"; // Для адміна - всі фільми
-            else sql = "SELECT DISTINCT m.* FROM Movies m JOIN Sessions s ON m.Id = s.MovieId"; // Для клієнта - тільки з сеансами
+            if (isAdmin) 
+                sql = "SELECT * FROM Movies"; // Адмін бачить все (щоб додати сеанси)
+            else 
+                sql = "SELECT DISTINCT m.* FROM Movies m JOIN Sessions s ON m.Id = s.MovieId"; // Клієнт - тільки з сеансами
             
             using var cmd = new SqliteCommand(sql, conn);
             using var r = cmd.ExecuteReader();
@@ -44,20 +47,16 @@ namespace CinemaServer {
             return list;
         }
 
-        // АДМІН: Отримати ВСІ сеанси (для видалення)
         public List<Session> GetAllSessions() {
             var list = new List<Session>();
             using var conn = new SqliteConnection(_connStr); conn.Open();
-            var sql = "SELECT s.*, m.Title FROM Sessions s JOIN Movies m ON s.MovieId = m.Id ORDER BY s.StartTime";
+            var sql = "SELECT s.*, m.Title as MovieTitle FROM Sessions s JOIN Movies m ON s.MovieId = m.Id"; 
             using var cmd = new SqliteCommand(sql, conn);
             using var r = cmd.ExecuteReader();
-            while(r.Read()) list.Add(new Session {
-                Id=Convert.ToInt64(r["Id"]),
-                MovieId=Convert.ToInt64(r["MovieId"]),
-                HallName=r["HallName"].ToString(),
-                StartTime=DateTime.Parse(r["StartTime"].ToString()),
-                Price=Convert.ToDecimal(r["Price"]),
-                MovieTitle=r["Title"].ToString()
+            while(r.Read()) list.Add(new Session { 
+                Id=Convert.ToInt64(r["Id"]), MovieId=Convert.ToInt64(r["MovieId"]), 
+                HallName=r["HallName"].ToString(), StartTime=DateTime.Parse(r["StartTime"].ToString()), Price=Convert.ToDecimal(r["Price"]),
+                MovieTitle=r["MovieTitle"].ToString()
             });
             return list;
         }
@@ -127,13 +126,24 @@ namespace CinemaServer {
         public List<Ticket> GetUserHistory(string phone) {
             var list = new List<Ticket>();
             using var conn = new SqliteConnection(_connStr); conn.Open();
-            var sql = @"SELECT t.*, m.Title, s.StartTime FROM Tickets t JOIN Sessions s ON t.SessionId = s.Id JOIN Movies m ON s.MovieId = m.Id WHERE t.CustomerPhone = @p";
+            
+            string sql;
+            if (phone == "ALL") {
+                sql = @"SELECT t.*, m.Title, s.StartTime FROM Tickets t JOIN Sessions s ON t.SessionId = s.Id JOIN Movies m ON s.MovieId = m.Id ORDER BY s.StartTime DESC";
+            } else {
+                sql = @"SELECT t.*, m.Title, s.StartTime FROM Tickets t JOIN Sessions s ON t.SessionId = s.Id JOIN Movies m ON s.MovieId = m.Id WHERE t.CustomerPhone = @p ORDER BY s.StartTime DESC";
+            }
+
             using var cmd = new SqliteCommand(sql, conn);
-            cmd.Parameters.AddWithValue("@p", phone);
+            if (phone != "ALL") cmd.Parameters.AddWithValue("@p", phone);
+            
             using var r = cmd.ExecuteReader();
             while(r.Read()) list.Add(new Ticket { 
                 Row=Convert.ToInt32(r["Row"]), SeatNumber=Convert.ToInt32(r["SeatNumber"]),
-                MovieTitle=r["Title"].ToString(), SessionDate=DateTime.Parse(r["StartTime"].ToString()).ToString("dd.MM.yyyy HH:mm")
+                MovieTitle=r["Title"].ToString(), 
+                SessionDate=DateTime.Parse(r["StartTime"].ToString()).ToString("dd.MM.yyyy HH:mm"),
+                CustomerName=r["CustomerName"].ToString(),
+                CustomerPhone=r["CustomerPhone"].ToString()
             });
             return list;
         }
