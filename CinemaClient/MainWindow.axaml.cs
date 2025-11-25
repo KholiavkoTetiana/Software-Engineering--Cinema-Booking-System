@@ -22,7 +22,7 @@ namespace CinemaClient {
             BtnLogin.IsVisible = !isAuth;
             BtnLogout.IsVisible = isAuth;
             
-            // Панель Адміна (зелена, червона, помаранчева кнопки) - тільки для адміна
+            // Панель Адміна 
             AdminPanel.IsVisible = isAdmin;
 
             // Кнопка Кабінет - ТІЛЬКИ для звичайного користувача (не адміна)
@@ -32,7 +32,6 @@ namespace CinemaClient {
                 BtnProfile.Content = App.CurrentUser.Name;
             }
             
-            // Оновлюємо список фільмів при зміні статусу
             OnRefresh(null, null);
         }
         
@@ -52,13 +51,11 @@ namespace CinemaClient {
         void OnAdd(object s, RoutedEventArgs e) { var w = new Views.AdminAddWin(); w.Show(); w.Activate(); }
         void OnDelSession(object s, RoutedEventArgs e) { var w = new Views.AdminDelWin(); w.Show(); w.Activate(); }
         
-        // --- Взаємодія ---
         void OnMovie(object s, RoutedEventArgs e) { 
             var m = (s as Button).Tag as Movie;
             var w = new Views.SessionWin(m); w.Show(); w.Activate();
         }
 
-        // Метод видалення (залишаємо для сумісності, хоча кнопку з UI ми прибрали)
         async void OnDelete(object s, RoutedEventArgs e) {
             var m = (s as Button).Tag as Movie;
             await tcp.Send("DEL_MOVIE", m.Id.ToString());

@@ -5,183 +5,407 @@ using System;
 
 namespace CinemaServer {
     public class DatabaseService {
-        private readonly string _connStr = "Data Source=cinema_v11.db";
+        private readonly string _connStr = "Data Source=cinema_v12.db";
         public DatabaseService() { Initialize(); }
+
+        // Створення таблиць, якщо їх ще немає
         private void Initialize() {
             using var conn = new SqliteConnection(_connStr);
             conn.Open();
+
             var sql = @"
-                CREATE TABLE IF NOT EXISTS Movies (Id INTEGER PRIMARY KEY AUTOINCREMENT, Title TEXT, Description TEXT, Duration INTEGER, PosterUrl TEXT);
-                CREATE TABLE IF NOT EXISTS Sessions (Id INTEGER PRIMARY KEY AUTOINCREMENT, MovieId INTEGER, HallName TEXT, StartTime TEXT, Price DECIMAL);
+                CREATE TABLE IF NOT EXISTS Movies (
+                    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    Title TEXT,
+                    Genre TEXT,
+                    Duration INTEGER,
+                    PosterUrl TEXT
+                );
+
+                CREATE TABLE IF NOT EXISTS Sessions (
+                    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    MovieId INTEGER,
+                    HallName TEXT,
+                    StartTime TEXT,
+                    Price DECIMAL
+                );
+
                 CREATE TABLE IF NOT EXISTS Tickets (
-                    Id INTEGER PRIMARY KEY AUTOINCREMENT, 
-                    SessionId INTEGER, Row INTEGER, SeatNumber INTEGER, 
-                    CustomerName TEXT, CustomerPhone TEXT, CustomerEmail TEXT, CardNumber TEXT, 
+                    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    SessionId INTEGER,
+                    Row INTEGER,
+                    SeatNumber INTEGER,
+                    CustomerName TEXT,
+                    CustomerPhone TEXT,
+                    CustomerEmail TEXT,
+                    CardNumber TEXT,
                     IsPaid INTEGER
                 );
-                CREATE TABLE IF NOT EXISTS Users (Id INTEGER PRIMARY KEY AUTOINCREMENT, Phone TEXT UNIQUE, Password TEXT, Name TEXT);";
+
+                CREATE TABLE IF NOT EXISTS Users (
+                    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    Phone TEXT UNIQUE,
+                    Password TEXT,
+                    Name TEXT
+                );
+            ";
+
             using var cmd = new SqliteCommand(sql, conn);
             cmd.ExecuteNonQuery();
         }
-        
-        // [ВАЖЛИВО] isAdmin=false -> Тільки фільми з сеансами
+
+        // isAdmin = false → тільки фільми, які мають сеанси
         public List<Movie> GetAllMovies(bool isAdmin) {
             var list = new List<Movie>();
-            using var conn = new SqliteConnection(_connStr); conn.Open();
-            
+            using var conn = new SqliteConnection(_connStr);
+            conn.Open();
+
             string sql;
-            if (isAdmin) 
-                sql = "SELECT * FROM Movies"; // Адмін бачить все (щоб додати сеанси)
-            else 
-                sql = "SELECT DISTINCT m.* FROM Movies m JOIN Sessions s ON m.Id = s.MovieId"; // Клієнт - тільки з сеансами
-            
+
+            if (isAdmin) {
+                // Адмін бачить всі фільми
+                sql = "SELECT Id, Title, Genre, Duration, PosterUrl FROM Movies;";
+            }
+            else {
+                // Клієнт бачить тільки фільми, що мають сеанси
+                sql = @"
+                    SELECT DISTINCT Movies.Id, Movies.Title, Movies.Genre, Movies.Duration, Movies.PosterUrl
+                    FROM Movies
+                    JOIN Sessions ON Movies.Id = Sessions.MovieId;
+                ";
+            }
             using var cmd = new SqliteCommand(sql, conn);
             using var r = cmd.ExecuteReader();
-            while(r.Read()) list.Add(new Movie { 
-                Id=Convert.ToInt64(r["Id"]), 
-                Title=r["Title"].ToString(), 
-                Description=r["Description"].ToString(), 
-                DurationMinutes=Convert.ToInt32(r["Duration"]), 
-                PosterUrl=r["PosterUrl"].ToString() 
-            });
+
+            while (r.Read()) {
+                list.Add(new Movie {
+                    Id = Convert.ToInt64(r["Id"]),
+                    Title = r["Title"].ToString(),
+                    Genre = r["Genre"].ToString(),
+                    DurationMinutes = Convert.ToInt32(r["Duration"]),
+                    PosterUrl = r["PosterUrl"].ToString()
+                });
+            }
             return list;
         }
 
+        // Всі сеанси з назвою фільму
         public List<Session> GetAllSessions() {
             var list = new List<Session>();
-            using var conn = new SqliteConnection(_connStr); conn.Open();
-            var sql = "SELECT s.*, m.Title as MovieTitle FROM Sessions s JOIN Movies m ON s.MovieId = m.Id"; 
+            using var conn = new SqliteConnection(_connStr);
+            conn.Open();
+
+            var sql = @"
+                SELECT
+                    Sessions.Id,
+                    Sessions.MovieId,
+                    Sessions.HallName,
+                    Sessions.StartTime,
+                    Sessions.Price,
+                    Movies.Title AS MovieTitle
+                FROM Sessions
+                JOIN Movies ON Sessions.MovieId = Movies.Id;
+            ";
+
             using var cmd = new SqliteCommand(sql, conn);
             using var r = cmd.ExecuteReader();
-            while(r.Read()) list.Add(new Session { 
-                Id=Convert.ToInt64(r["Id"]), MovieId=Convert.ToInt64(r["MovieId"]), 
-                HallName=r["HallName"].ToString(), StartTime=DateTime.Parse(r["StartTime"].ToString()), Price=Convert.ToDecimal(r["Price"]),
-                MovieTitle=r["MovieTitle"].ToString()
-            });
+
+            while (r.Read()) {
+                list.Add(new Session {
+                    Id = Convert.ToInt64(r["Id"]),
+                    MovieId = Convert.ToInt64(r["MovieId"]),
+                    HallName = r["HallName"].ToString(),
+                    StartTime = DateTime.Parse(r["StartTime"].ToString()),
+                    Price = Convert.ToDecimal(r["Price"]),
+                    MovieTitle = r["MovieTitle"].ToString()
+                });
+            }
+
             return list;
         }
 
-        public List<Session> GetSessions(long mid) {
+        // Сеанси конкретного фільму
+        public List<Session> GetSessions(long movieId) {
             var list = new List<Session>();
-            using var conn = new SqliteConnection(_connStr); conn.Open();
-            using var cmd = new SqliteCommand("SELECT * FROM Sessions WHERE MovieId=@m", conn);
-            cmd.Parameters.AddWithValue("@m", mid);
+            using var conn = new SqliteConnection(_connStr);
+            conn.Open();
+
+            var sql = "SELECT Id, MovieId, HallName, StartTime, Price FROM Sessions WHERE MovieId = @movieId;";
+
+            using var cmd = new SqliteCommand(sql, conn);
+            cmd.Parameters.AddWithValue("@movieId", movieId);
+
             using var r = cmd.ExecuteReader();
-            while(r.Read()) list.Add(new Session { Id=Convert.ToInt64(r["Id"]), MovieId=mid, HallName=r["HallName"].ToString(), StartTime=DateTime.Parse(r["StartTime"].ToString()), Price=Convert.ToDecimal(r["Price"]) });
+
+            while (r.Read()) {
+                list.Add(new Session {
+                    Id = Convert.ToInt64(r["Id"]),
+                    MovieId = movieId,
+                    HallName = r["HallName"].ToString(),
+                    StartTime = DateTime.Parse(r["StartTime"].ToString()),
+                    Price = Convert.ToDecimal(r["Price"])
+                });
+            }
+
             return list;
         }
-        
-        public List<Ticket> GetTickets(long sid) {
+
+        // Зайняті місця на конкретний сеанс
+        public List<Ticket> GetTickets(long sessionId) {
             var list = new List<Ticket>();
-            using var conn = new SqliteConnection(_connStr); conn.Open();
-            using var cmd = new SqliteCommand("SELECT Row, SeatNumber FROM Tickets WHERE SessionId=@s", conn);
-            cmd.Parameters.AddWithValue("@s", sid);
+            using var conn = new SqliteConnection(_connStr);
+            conn.Open();
+
+            var sql = "SELECT Row, SeatNumber FROM Tickets WHERE SessionId = @sessionId;";
+
+            using var cmd = new SqliteCommand(sql, conn);
+            cmd.Parameters.AddWithValue("@sessionId", sessionId);
+
             using var r = cmd.ExecuteReader();
-            while(r.Read()) list.Add(new Ticket { Row=Convert.ToInt32(r["Row"]), SeatNumber=Convert.ToInt32(r["SeatNumber"]) });
+
+            while (r.Read()) {
+                list.Add(new Ticket {
+                    Row = Convert.ToInt32(r["Row"]),
+                    SeatNumber = Convert.ToInt32(r["SeatNumber"])
+                });
+            }
+
             return list;
         }
-        
+
+        // Бронювання місця
         public bool Book(Ticket t) {
-            using var conn = new SqliteConnection(_connStr); conn.Open();
-            var chk = new SqliteCommand("SELECT COUNT(*) FROM Tickets WHERE SessionId=@s AND Row=@r AND SeatNumber=@n", conn);
-            chk.Parameters.AddWithValue("@s", t.SessionId); chk.Parameters.AddWithValue("@r", t.Row); chk.Parameters.AddWithValue("@n", t.SeatNumber);
-            if((long)chk.ExecuteScalar() > 0) return false;
-            
-            var cmd = new SqliteCommand("INSERT INTO Tickets (SessionId, Row, SeatNumber, CustomerName, CustomerPhone, CustomerEmail, CardNumber, IsPaid) VALUES (@s, @r, @n, @nm, @ph, @em, @cd, 1)", conn);
-            cmd.Parameters.AddWithValue("@s", t.SessionId); 
-            cmd.Parameters.AddWithValue("@r", t.Row); 
-            cmd.Parameters.AddWithValue("@n", t.SeatNumber);
-            cmd.Parameters.AddWithValue("@nm", t.CustomerName); 
-            cmd.Parameters.AddWithValue("@ph", t.CustomerPhone);
-            cmd.Parameters.AddWithValue("@em", t.CustomerEmail);
-            cmd.Parameters.AddWithValue("@cd", t.CardNumber);
+            using var conn = new SqliteConnection(_connStr);
+            conn.Open();
+
+            // Перевірка чи місце вже зайняте
+            var check = @"
+                SELECT COUNT(*) 
+                FROM Tickets 
+                WHERE SessionId = @sessionId AND Row = @row AND SeatNumber = @seat;
+            ";
+
+            using var chk = new SqliteCommand(check, conn);
+            chk.Parameters.AddWithValue("@sessionId", t.SessionId);
+            chk.Parameters.AddWithValue("@row", t.Row);
+            chk.Parameters.AddWithValue("@seat", t.SeatNumber);
+
+            if ((long)chk.ExecuteScalar() > 0)
+                return false;
+
+            // Додавання квитка
+            var sql = @"
+                INSERT INTO Tickets (
+                    SessionId, Row, SeatNumber,
+                    CustomerName, CustomerPhone, CustomerEmail, CardNumber, IsPaid
+                ) VALUES (
+                    @sessionId, @row, @seat,
+                    @name, @phone, @email, @card, 1
+                );
+            ";
+
+            using var cmd = new SqliteCommand(sql, conn);
+            cmd.Parameters.AddWithValue("@sessionId", t.SessionId);
+            cmd.Parameters.AddWithValue("@row", t.Row);
+            cmd.Parameters.AddWithValue("@seat", t.SeatNumber);
+            cmd.Parameters.AddWithValue("@name", t.CustomerName);
+            cmd.Parameters.AddWithValue("@phone", t.CustomerPhone);
+            cmd.Parameters.AddWithValue("@email", t.CustomerEmail);
+            cmd.Parameters.AddWithValue("@card", t.CardNumber);
+
             cmd.ExecuteNonQuery();
             return true;
         }
-        
+
+        // Реєстрація
         public bool Register(User u) {
             try {
-                using var conn = new SqliteConnection(_connStr); conn.Open();
-                var chk = new SqliteCommand("SELECT COUNT(*) FROM Users WHERE Phone=@p", conn);
-                chk.Parameters.AddWithValue("@p", u.Phone);
-                if((long)chk.ExecuteScalar() > 0) return false;
+                using var conn = new SqliteConnection(_connStr);
+                conn.Open();
 
-                var cmd = new SqliteCommand("INSERT INTO Users (Phone, Password, Name) VALUES (@p, @pw, @n)", conn);
-                cmd.Parameters.AddWithValue("@p", u.Phone); cmd.Parameters.AddWithValue("@pw", u.Password); cmd.Parameters.AddWithValue("@n", u.Name);
+                var check = "SELECT COUNT(*) FROM Users WHERE Phone = @phone;";
+
+                using var chk = new SqliteCommand(check, conn);
+                chk.Parameters.AddWithValue("@phone", u.Phone);
+
+                if ((long)chk.ExecuteScalar() > 0)
+                    return false;
+
+                var sql = "INSERT INTO Users (Phone, Password, Name) VALUES (@phone, @pass, @name);";
+
+                using var cmd = new SqliteCommand(sql, conn);
+                cmd.Parameters.AddWithValue("@phone", u.Phone);
+                cmd.Parameters.AddWithValue("@pass", u.Password);
+                cmd.Parameters.AddWithValue("@name", u.Name);
+
                 cmd.ExecuteNonQuery();
                 return true;
-            } catch { return false; }
+            }
+            catch {
+                return false;
+            }
         }
-        
+
+        // Логін
         public User Login(string phone, string pass) {
-            if (phone == "admin" && pass == "admin") return new User { Id=0, Phone="admin", Name="Administrator", IsAdmin=true };
-            using var conn = new SqliteConnection(_connStr); conn.Open();
-            var cmd = new SqliteCommand("SELECT * FROM Users WHERE Phone=@p AND Password=@pw", conn);
-            cmd.Parameters.AddWithValue("@p", phone); cmd.Parameters.AddWithValue("@pw", pass);
+            if (phone == "admin" && pass == "admin")
+                return new User { Id = 0, Phone = "admin", Name = "Administrator", IsAdmin = true };
+
+            using var conn = new SqliteConnection(_connStr);
+            conn.Open();
+
+            var sql = "SELECT * FROM Users WHERE Phone = @phone AND Password = @pass;";
+
+            using var cmd = new SqliteCommand(sql, conn);
+            cmd.Parameters.AddWithValue("@phone", phone);
+            cmd.Parameters.AddWithValue("@pass", pass);
+
             using var r = cmd.ExecuteReader();
-            if(r.Read()) return new User { Id=Convert.ToInt64(r["Id"]), Phone=r["Phone"].ToString(), Name=r["Name"].ToString(), IsAdmin=false };
+
+            if (r.Read()) {
+                return new User {
+                    Id = Convert.ToInt64(r["Id"]),
+                    Phone = r["Phone"].ToString(),
+                    Name = r["Name"].ToString(),
+                    IsAdmin = false
+                };
+            }
+
             return null;
         }
-        
+
+        // Історія квитків
         public List<Ticket> GetUserHistory(string phone) {
             var list = new List<Ticket>();
-            using var conn = new SqliteConnection(_connStr); conn.Open();
-            
+            using var conn = new SqliteConnection(_connStr);
+            conn.Open();
+
             string sql;
+
             if (phone == "ALL") {
-                sql = @"SELECT t.*, m.Title, s.StartTime FROM Tickets t JOIN Sessions s ON t.SessionId = s.Id JOIN Movies m ON s.MovieId = m.Id ORDER BY s.StartTime DESC";
-            } else {
-                sql = @"SELECT t.*, m.Title, s.StartTime FROM Tickets t JOIN Sessions s ON t.SessionId = s.Id JOIN Movies m ON s.MovieId = m.Id WHERE t.CustomerPhone = @p ORDER BY s.StartTime DESC";
+                // Історія всіх користувачів
+                sql = @"
+                    SELECT Tickets.*, Movies.Title, Sessions.StartTime
+                    FROM Tickets
+                    JOIN Sessions ON Tickets.SessionId = Sessions.Id
+                    JOIN Movies ON Sessions.MovieId = Movies.Id
+                    ORDER BY Sessions.StartTime DESC;
+                ";
+            }
+            else {
+                // Історія одного користувача
+                sql = @"
+                    SELECT Tickets.*, Movies.Title, Sessions.StartTime
+                    FROM Tickets
+                    JOIN Sessions ON Tickets.SessionId = Sessions.Id
+                    JOIN Movies ON Sessions.MovieId = Movies.Id
+                    WHERE Tickets.CustomerPhone = @phone
+                    ORDER BY Sessions.StartTime DESC;
+                ";
             }
 
             using var cmd = new SqliteCommand(sql, conn);
-            if (phone != "ALL") cmd.Parameters.AddWithValue("@p", phone);
-            
+            if (phone != "ALL")
+                cmd.Parameters.AddWithValue("@phone", phone);
+
             using var r = cmd.ExecuteReader();
-            while(r.Read()) list.Add(new Ticket { 
-                Row=Convert.ToInt32(r["Row"]), SeatNumber=Convert.ToInt32(r["SeatNumber"]),
-                MovieTitle=r["Title"].ToString(), 
-                SessionDate=DateTime.Parse(r["StartTime"].ToString()).ToString("dd.MM.yyyy HH:mm"),
-                CustomerName=r["CustomerName"].ToString(),
-                CustomerPhone=r["CustomerPhone"].ToString()
-            });
+
+            while (r.Read()) {
+                list.Add(new Ticket {
+                    Row = Convert.ToInt32(r["Row"]),
+                    SeatNumber = Convert.ToInt32(r["SeatNumber"]),
+                    MovieTitle = r["Title"].ToString(),
+                    SessionDate = DateTime.Parse(r["StartTime"].ToString()).ToString("dd.MM.yyyy HH:mm"),
+                    CustomerName = r["CustomerName"].ToString(),
+                    CustomerPhone = r["CustomerPhone"].ToString()
+                });
+            }
+
             return list;
         }
-        
+
+        // Додавання фільму
         public long AddMovie(Movie m) {
-            using var conn = new SqliteConnection(_connStr); conn.Open();
-            var cmd = new SqliteCommand("INSERT INTO Movies (Title, Description, Duration, PosterUrl) VALUES (@t, @d, @u, @p); SELECT last_insert_rowid();", conn);
-            cmd.Parameters.AddWithValue("@t", m.Title); cmd.Parameters.AddWithValue("@d", m.Description); cmd.Parameters.AddWithValue("@u", m.DurationMinutes); cmd.Parameters.AddWithValue("@p", m.PosterUrl);
+            using var conn = new SqliteConnection(_connStr);
+            conn.Open();
+
+            var sql = @"
+                INSERT INTO Movies (Title, Genre, Duration, PosterUrl)
+                VALUES (@title, @genre, @duration, @poster);
+
+                SELECT last_insert_rowid();
+            ";
+
+            using var cmd = new SqliteCommand(sql, conn);
+            cmd.Parameters.AddWithValue("@title", m.Title);
+            cmd.Parameters.AddWithValue("@genre", m.Genre);
+            cmd.Parameters.AddWithValue("@duration", m.DurationMinutes);
+            cmd.Parameters.AddWithValue("@poster", m.PosterUrl);
+
             return (long)cmd.ExecuteScalar();
         }
-        
-        public bool AddSession(Session s) {
-            using var conn = new SqliteConnection(_connStr); conn.Open();
-            var chk = new SqliteCommand("SELECT COUNT(*) FROM Sessions WHERE HallName=@h AND StartTime=@t", conn);
-            chk.Parameters.AddWithValue("@h", s.HallName);
-            chk.Parameters.AddWithValue("@t", s.StartTime.ToString("yyyy-MM-dd HH:mm:ss"));
-            if((long)chk.ExecuteScalar() > 0) return false;
 
-            var cmd = new SqliteCommand("INSERT INTO Sessions (MovieId, HallName, StartTime, Price) VALUES (@m, @h, @t, @p)", conn);
-            cmd.Parameters.AddWithValue("@m", s.MovieId); cmd.Parameters.AddWithValue("@h", s.HallName); cmd.Parameters.AddWithValue("@t", s.StartTime.ToString("yyyy-MM-dd HH:mm:ss")); cmd.Parameters.AddWithValue("@p", s.Price);
+        // Додавання сеансу
+        public bool AddSession(Session s) {
+            using var conn = new SqliteConnection(_connStr);
+            conn.Open();
+
+            // Перевірка конфлікту часу в залі
+            var check = @"
+                SELECT COUNT(*) 
+                FROM Sessions
+                WHERE HallName = @hall AND StartTime = @time;
+            ";
+
+            using var chk = new SqliteCommand(check, conn);
+            chk.Parameters.AddWithValue("@hall", s.HallName);
+            chk.Parameters.AddWithValue("@time", s.StartTime.ToString("yyyy-MM-dd HH:mm:ss"));
+
+            if ((long)chk.ExecuteScalar() > 0)
+                return false;
+
+            var sql = @"
+                INSERT INTO Sessions (MovieId, HallName, StartTime, Price)
+                VALUES (@movie, @hall, @time, @price);
+            ";
+
+            using var cmd = new SqliteCommand(sql, conn);
+            cmd.Parameters.AddWithValue("@movie", s.MovieId);
+            cmd.Parameters.AddWithValue("@hall", s.HallName);
+            cmd.Parameters.AddWithValue("@time", s.StartTime.ToString("yyyy-MM-dd HH:mm:ss"));
+            cmd.Parameters.AddWithValue("@price", s.Price);
+
             cmd.ExecuteNonQuery();
             return true;
         }
-        
-        public void DeleteMovie(long mid) {
-            using var conn = new SqliteConnection(_connStr); conn.Open();
-            var cmd1 = new SqliteCommand("DELETE FROM Sessions WHERE MovieId=@m", conn);
-            cmd1.Parameters.AddWithValue("@m", mid);
+
+        // Видалити фільм
+        public void DeleteMovie(long movieId) {
+            using var conn = new SqliteConnection(_connStr);
+            conn.Open();
+
+            // Видаляємо сеанси цього фільму
+            var sqlSessions = "DELETE FROM Sessions WHERE MovieId = @id;";
+            using var cmd1 = new SqliteCommand(sqlSessions, conn);
+            cmd1.Parameters.AddWithValue("@id", movieId);
             cmd1.ExecuteNonQuery();
-            var cmd2 = new SqliteCommand("DELETE FROM Movies WHERE Id=@m", conn);
-            cmd2.Parameters.AddWithValue("@m", mid);
+
+            // Видаляємо сам фільм
+            var sqlMovie = "DELETE FROM Movies WHERE Id = @id;";
+            using var cmd2 = new SqliteCommand(sqlMovie, conn);
+            cmd2.Parameters.AddWithValue("@id", movieId);
             cmd2.ExecuteNonQuery();
         }
-        
-        public void DeleteSession(long sid) {
-            using var conn = new SqliteConnection(_connStr); conn.Open();
-            var cmd = new SqliteCommand("DELETE FROM Sessions WHERE Id=@s", conn);
-            cmd.Parameters.AddWithValue("@s", sid);
+
+        // Видалити сеанс
+        public void DeleteSession(long sessionId) {
+            using var conn = new SqliteConnection(_connStr);
+            conn.Open();
+
+            var sql = "DELETE FROM Sessions WHERE Id = @id;";
+            using var cmd = new SqliteCommand(sql, conn);
+            cmd.Parameters.AddWithValue("@id", sessionId);
+
             cmd.ExecuteNonQuery();
         }
     }

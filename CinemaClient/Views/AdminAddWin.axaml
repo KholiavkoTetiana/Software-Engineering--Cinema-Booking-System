@@ -5,7 +5,7 @@
             
             <!-- Дані фільму -->
             <TextBox x:Name="TTitle" Watermark="Назва фільму"/>
-            <TextBox x:Name="TDesc" Watermark="Опис" Height="60" AcceptsReturn="True"/>
+            <TextBox x:Name="TDesc" Watermark="Жанр" Height="60" AcceptsReturn="True"/>
             <TextBox x:Name="TDur" Watermark="Тривалість (хв)"/>
             <StackPanel Orientation="Horizontal" Spacing="5">
                 <TextBox x:Name="TPoster" Watermark="URL або шлях до фото" Width="300"/>
@@ -17,7 +17,6 @@
             <!-- Дані сеансів (Тепер доступні одразу) -->
             <TextBlock Text="ДОДАТИ СЕАНСИ" FontWeight="Bold"/>
             <StackPanel x:Name="SessP" Spacing="10">
-                <!-- [ВИПРАВЛЕНО] Дати на різних рядках -->
                 <StackPanel Orientation="Horizontal" Spacing="10">
                      <TextBlock Text="З дати:" VerticalAlignment="Center" Width="60"/>
                      <DatePicker x:Name="DStart"/>
@@ -42,7 +41,6 @@
             <!-- ОДНА КНОПКА ДЛЯ ВСЬОГО -->
             <Button Content="ЗБЕРЕГТИ ТА ЗГЕНЕРУВАТИ" Click="OnSaveAndGenerate" Background="#007ACC" Foreground="White" HorizontalAlignment="Stretch" FontWeight="Bold" Height="40" Margin="0,10,0,0"/>
             
-            <!-- [ВИПРАВЛЕНО] Кнопка очищення внизу -->
             <Button Content="Очистити всю форму" Click="OnClear" Background="Gray" Foreground="White" HorizontalAlignment="Stretch"/>
         </StackPanel>
     </ScrollViewer>

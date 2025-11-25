@@ -29,10 +29,10 @@ namespace CinemaClient.Views {
             try {
                 // 2. СТВОРЕННЯ ФІЛЬМУ
                 var m = new Movie { 
-                    Title=TTitle.Text, 
-                    Description=TDesc.Text ?? "", 
-                    DurationMinutes=int.Parse(TDur.Text), 
-                    PosterUrl=TPoster.Text ?? "" 
+                    Title = TTitle.Text, 
+                    Genre = TDesc.Text ?? "", // Записуємо в Genre
+                    DurationMinutes = int.Parse(TDur.Text), 
+                    PosterUrl = TPoster.Text ?? "" 
                 };
                 var res = await tcp.Send("ADD_MOVIE", JsonConvert.SerializeObject(m));
                 

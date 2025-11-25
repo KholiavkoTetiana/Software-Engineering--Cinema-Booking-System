@@ -3,10 +3,11 @@ namespace CinemaModels {
     public class Movie {
         public long Id { get; set; }
         public string Title { get; set; } = "";
-        public string Description { get; set; } = "";
-        public int DurationMinutes { get; set; }
+        public string Genre { get; set; } = "";   // ← додати
+        public int DurationMinutes { get; set; }  // ← додати
+        public string DurationFormatted => $"{DurationMinutes / 60} год {DurationMinutes % 60} хв"; // ← додати
         public string PosterUrl { get; set; } = "";
-        public bool IsAdmin { get; set; } 
+        public bool IsAdmin { get; set; }
     }
     public class Session {
         public long Id { get; set; }
