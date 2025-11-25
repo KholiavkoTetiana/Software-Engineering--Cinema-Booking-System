@@ -5,29 +5,44 @@ using CinemaModels;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
+
 namespace CinemaClient.Views {
     public partial class AdminAddWin : Window {
         TcpService tcp = new TcpService();
-        long mid = -1;
+        
         public AdminAddWin() { InitializeComponent(); }
+        
         async void OnBrowse(object s, RoutedEventArgs e) {
             var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { Title="Оберіть постер", AllowMultiple=false });
             if(files.Count >= 1) TPoster.Text = files[0].Path.ToString();
         }
-        async void OnAddMovie(object s, RoutedEventArgs e) {
-            if(string.IsNullOrEmpty(TTitle.Text) || string.IsNullOrEmpty(TDur.Text)) { Msg.Text="Назва і тривалість обов'язкові!"; return; }
+        
+        async void OnSaveAndGenerate(object s, RoutedEventArgs e) {
+            // 1. ВАЛІДАЦІЯ (Перевіряємо все одразу)
+            if(string.IsNullOrEmpty(TTitle.Text) || string.IsNullOrEmpty(TDur.Text)) { 
+                Msg.Text="Введіть назву та тривалість фільму!"; Msg.Foreground = Avalonia.Media.Brushes.Red; return; 
+            }
+            if(string.IsNullOrEmpty(TTimes.Text) || string.IsNullOrEmpty(TPrice.Text)) { 
+                Msg.Text="Введіть час та ціну сеансів!"; Msg.Foreground = Avalonia.Media.Brushes.Red; return; 
+            }
+
             try {
-                var m = new Movie { Title=TTitle.Text, Description=TDesc.Text, DurationMinutes=int.Parse(TDur.Text), PosterUrl=TPoster.Text ?? "" };
+                // 2. СТВОРЕННЯ ФІЛЬМУ
+                var m = new Movie { 
+                    Title=TTitle.Text, 
+                    Description=TDesc.Text ?? "", 
+                    DurationMinutes=int.Parse(TDur.Text), 
+                    PosterUrl=TPoster.Text ?? "" 
+                };
                 var res = await tcp.Send("ADD_MOVIE", JsonConvert.SerializeObject(m));
-                mid = long.Parse(res.JsonData);
-                Msg.Text = "Фільм OK! ID="+mid; SessP.IsEnabled = true;
-            } catch { Msg.Text = "Помилка вводу"; }
-        }
-        async void OnAddSess(object s, RoutedEventArgs e) {
-            if (DStart.SelectedDate == null || DEnd.SelectedDate == null) return;
-            try {
-                var start = DStart.SelectedDate.Value.Date;
-                var end = DEnd.SelectedDate.Value.Date;
+                
+                if (!long.TryParse(res.JsonData, out long mid)) {
+                    Msg.Text = "Помилка сервера при створенні фільму"; return;
+                }
+
+                // 3. ГЕНЕРАЦІЯ СЕАНСІВ
+                var start = DStart.SelectedDate?.Date ?? DateTime.Now.Date;
+                var end = DEnd.SelectedDate?.Date ?? start;
                 var times = TTimes.Text.Split(',');
                 int added = 0; int busy = 0;
 
@@ -35,22 +50,41 @@ namespace CinemaClient.Views {
                     foreach(var tStr in times) {
                         if(TimeSpan.TryParse(tStr.Trim(), out var ts)) {
                             var sess = new Session { 
-                                MovieId=mid, StartTime=day+ts, 
-                                Price=decimal.Parse(TPrice.Text), HallName=THall.Text 
+                                MovieId=mid, 
+                                StartTime=day+ts, 
+                                Price=decimal.Parse(TPrice.Text), 
+                                HallName=THall.Text ?? "RED"
                             };
-                            var res = await tcp.Send("ADD_SESSION", JsonConvert.SerializeObject(sess));
-                            if (res.JsonData == "OK") added++; else busy++;
+                            var resS = await tcp.Send("ADD_SESSION", JsonConvert.SerializeObject(sess));
+                            if (resS.JsonData == "OK") added++; else busy++;
                         }
                     }
                 }
-                Msg.Text = $"Додано: {added}, Зайнято: {busy}";
-                TTimes.Text = ""; // [ВИПРАВЛЕНО] Очищаємо тільки години
-            } catch { Msg.Text = "Помилка формату!"; }
+                
+                // 4. РЕЗУЛЬТАТ
+                if (added == 0 && busy > 0) {
+                     Msg.Text = "Увага! Всі сеанси зайняті (конфлікт часу/залу). Фільм створено без сеансів.";
+                     Msg.Foreground = Avalonia.Media.Brushes.Orange;
+                }
+                else {
+                     Msg.Text = $"Успіх! Фільм додано. Сеансів: {added}.";
+                     Msg.Foreground = Avalonia.Media.Brushes.Green;
+                     
+                     // [ВИПРАВЛЕНО] Очищаємо тільки години, щоб можна було додати ще сеанси до цього фільму
+                     TTimes.Text = "";
+                }
+
+            } catch (Exception ex) { 
+                Msg.Text = "Помилка даних: " + ex.Message; 
+                Msg.Foreground = Avalonia.Media.Brushes.Red;
+            }
         }
-        // [ВИПРАВЛЕНО] Повне очищення форми
-        void OnClear(object s, RoutedEventArgs e) {
+        
+        // [ВИПРАВЛЕНО] Повне очищення по кнопці "Очистити"
+        void OnClear(object? s, RoutedEventArgs? e) {
             TTitle.Text=""; TDesc.Text=""; TDur.Text=""; TPoster.Text="";
-            mid = -1; SessP.IsEnabled = false; Msg.Text=""; TTimes.Text="";
+            TTimes.Text=""; TPrice.Text=""; THall.Text="";
+            Msg.Text = "Форму очищено";
         }
     }
 }

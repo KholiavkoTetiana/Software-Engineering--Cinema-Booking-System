@@ -1,30 +1,49 @@
-<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="CinemaClient.Views.AdminAddWin" Title="Додати фільм/сеанс" Width="450" Height="700">
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="CinemaClient.Views.AdminAddWin" Title="Додати фільм/сеанс" Width="500" Height="750">
     <ScrollViewer>
-        <StackPanel Margin="20" Spacing="10">
-            <TextBlock Text="КРОК 1: Додати Фільм" FontWeight="Bold" FontSize="16"/>
-            <TextBox x:Name="TTitle" Watermark="Назва"/>
-            <TextBox x:Name="TDesc" Watermark="Опис"/>
+        <StackPanel Margin="20" Spacing="15">
+            <TextBlock Text="ДОДАТИ НОВИЙ ФІЛЬМ" FontSize="18" FontWeight="Black" HorizontalAlignment="Center"/>
+            
+            <!-- Дані фільму -->
+            <TextBox x:Name="TTitle" Watermark="Назва фільму"/>
+            <TextBox x:Name="TDesc" Watermark="Опис" Height="60" AcceptsReturn="True"/>
             <TextBox x:Name="TDur" Watermark="Тривалість (хв)"/>
             <StackPanel Orientation="Horizontal" Spacing="5">
-                <TextBox x:Name="TPoster" Watermark="URL або шлях до фото" Width="250"/>
+                <TextBox x:Name="TPoster" Watermark="URL або шлях до фото" Width="300"/>
                 <Button Content="Обрати..." Click="OnBrowse"/>
             </StackPanel>
-            <Button Content="Зберегти Фільм" Click="OnAddMovie" Background="#007ACC" Foreground="White"/>
             
-            <TextBlock x:Name="Msg" FontWeight="Bold"/>
+            <Border Height="1" Background="Gray" Margin="0,10"/>
             
-            <StackPanel x:Name="SessP" IsEnabled="False" Spacing="5">
-                <TextBlock Text="КРОК 2: Додати Сеанси" FontWeight="Black" Margin="0,10,0,5"/>
-                <TextBlock Text="З дати:"/> <DatePicker x:Name="DStart"/>
-                <TextBlock Text="По дату:"/> <DatePicker x:Name="DEnd"/>
-                <TextBlock Text="Години (через кому):"/> <TextBox x:Name="TTimes" Watermark="Напр: 10:00, 14:30, 18:00"/>
-                <TextBlock Text="Ціна:"/> <TextBox x:Name="TPrice" Watermark="Ціна"/>
-                <TextBlock Text="Зал:"/> <TextBox x:Name="THall" Watermark="доступні: RED, BLUE, KIDS"/>
-                <Button Content="Згенерувати Сеанси" Click="OnAddSess" Background="Green" Foreground="White" Margin="0,10,0,0"/>
+            <!-- Дані сеансів (Тепер доступні одразу) -->
+            <TextBlock Text="ДОДАТИ СЕАНСИ" FontWeight="Bold"/>
+            <StackPanel x:Name="SessP" Spacing="10">
+                <!-- [ВИПРАВЛЕНО] Дати на різних рядках -->
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                     <TextBlock Text="З дати:" VerticalAlignment="Center" Width="60"/>
+                     <DatePicker x:Name="DStart"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                     <TextBlock Text="По дату:" VerticalAlignment="Center" Width="60"/>
+                     <DatePicker x:Name="DEnd"/>
+                </StackPanel>
+                
+                <TextBlock Text="Години (через кому, напр: 10:00, 14:30):"/> 
+                <TextBox x:Name="TTimes"/>
+                
+                <TextBlock Text="Ціна (грн):"/> 
+                <TextBox x:Name="TPrice"/>
+                
+                <TextBlock Text="Зал (доступні: RED, BLUE, KIDS):"/> 
+                <TextBox x:Name="THall"/>
             </StackPanel>
+            
+            <TextBlock x:Name="Msg" FontWeight="Bold" TextWrapping="Wrap" HorizontalAlignment="Center"/>
 
+            <!-- ОДНА КНОПКА ДЛЯ ВСЬОГО -->
+            <Button Content="ЗБЕРЕГТИ ТА ЗГЕНЕРУВАТИ" Click="OnSaveAndGenerate" Background="#007ACC" Foreground="White" HorizontalAlignment="Stretch" FontWeight="Bold" Height="40" Margin="0,10,0,0"/>
+            
             <!-- [ВИПРАВЛЕНО] Кнопка очищення внизу -->
-            <Button Content="Очистити (новий фільм)" Click="OnClear" Background="Gray" Foreground="White" Margin="0,20,0,0"/>
+            <Button Content="Очистити всю форму" Click="OnClear" Background="Gray" Foreground="White" HorizontalAlignment="Stretch"/>
         </StackPanel>
     </ScrollViewer>
 </Window>
