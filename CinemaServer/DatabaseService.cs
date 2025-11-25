@@ -5,7 +5,7 @@ using System;
 
 namespace CinemaServer {
     public class DatabaseService {
-        private readonly string _connStr = "Data Source=cinema_final_v11.db";
+        private readonly string _connStr = "Data Source=cinema_v11.db";
         public DatabaseService() { Initialize(); }
         private void Initialize() {
             using var conn = new SqliteConnection(_connStr);
